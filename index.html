@@ -1020,34 +1020,50 @@
 
       // Full 1600×900 Canvas Markup
       canvas.innerHTML = `
-        <!-- Original Curved Header Layout & Diagonal Ribbons (in Navy #002654 + Gold #f5b301 Palette, Export-Safe Solid Fills) -->
+        <!-- Header Curved Left Wing & Bottom-Left Sweeping Ribbons (Matched to Reference Layout, Export-Safe Solid Fills) -->
         <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;">
-          <!-- Bottom left diagonal navy/blue ribbons -->
-          <polygon points="0,900 0,680 185,900" fill="#003578"/>
-          <polygon points="0,900 0,745 130,900" fill="#002654"/>
-          <polygon points="0,635 0,655 208,900 228,900" fill="#93c5fd" opacity="0.45"/>
+          <!-- Subtle dot cluster under left header wing -->
+          <circle cx="16" cy="186" r="5.2" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="186" r="5.0" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="186" r="4.7" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="186" r="4.5" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="186" r="4.2" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="186" r="4.0" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="186" r="3.7" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="186" r="3.5" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="186" r="3.2" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="186" r="3.0" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="186" r="2.7" fill="#cbd5e1" opacity="0.6"/><circle cx="16" cy="204" r="5.0" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="204" r="4.8" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="204" r="4.5" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="204" r="4.2" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="204" r="4.0" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="204" r="3.8" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="204" r="3.5" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="204" r="3.2" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="204" r="3.0" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="204" r="2.8" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="204" r="2.5" fill="#cbd5e1" opacity="0.6"/><circle cx="16" cy="222" r="4.8" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="222" r="4.5" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="222" r="4.3" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="222" r="4.0" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="222" r="3.8" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="222" r="3.6" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="222" r="3.3" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="222" r="3.1" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="222" r="2.8" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="222" r="2.6" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="222" r="2.3" fill="#cbd5e1" opacity="0.6"/><circle cx="16" cy="240" r="4.6" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="240" r="4.3" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="240" r="4.1" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="240" r="3.9" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="240" r="3.6" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="240" r="3.4" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="240" r="3.1" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="240" r="2.9" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="240" r="2.6" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="240" r="2.4" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="240" r="2.2" fill="#cbd5e1" opacity="0.6"/><circle cx="16" cy="258" r="4.4" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="258" r="4.2" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="258" r="3.9" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="258" r="3.7" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="258" r="3.4" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="258" r="3.2" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="258" r="2.9" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="258" r="2.7" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="258" r="2.4" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="258" r="2.2" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="258" r="2.2" fill="#cbd5e1" opacity="0.6"/><circle cx="16" cy="276" r="4.2" fill="#cbd5e1" opacity="0.6"/><circle cx="34" cy="276" r="4.0" fill="#cbd5e1" opacity="0.6"/><circle cx="52" cy="276" r="3.7" fill="#cbd5e1" opacity="0.6"/><circle cx="70" cy="276" r="3.5" fill="#cbd5e1" opacity="0.6"/><circle cx="88" cy="276" r="3.2" fill="#cbd5e1" opacity="0.6"/><circle cx="106" cy="276" r="3.0" fill="#cbd5e1" opacity="0.6"/><circle cx="124" cy="276" r="2.7" fill="#cbd5e1" opacity="0.6"/><circle cx="142" cy="276" r="2.5" fill="#cbd5e1" opacity="0.6"/><circle cx="160" cy="276" r="2.2" fill="#cbd5e1" opacity="0.6"/><circle cx="178" cy="276" r="2.2" fill="#cbd5e1" opacity="0.6"/><circle cx="196" cy="276" r="2.2" fill="#cbd5e1" opacity="0.6"/>
+
+          <defs>
+            <clipPath id="blRibbonClip">
+              <rect x="0" y="690" width="245" height="210"/>
+            </clipPath>
+          </defs>
+          <!-- Bottom-left pure parallel diagonal ribbons strictly clipped behind Hero Card -->
+          <g clip-path="url(#blRibbonClip)">
+            <polygon points="0,820 220,600 165,600 0,765" fill="#002654"/>
+            <polygon points="0,900 300,600 225,600 0,825" fill="#0b4db3"/>
+            <polygon points="14,900 314,600 338,600 38,900" fill="#146ef5"/>
+            <polygon points="52,900 352,600 382,600 82,900" fill="#bfdbfe" opacity="0.75"/>
+          </g>
+
           <!-- Bottom right soft sweep -->
-          <path d="M1350,900 Q1480,820 1600,660 L1600,900 Z" fill="#cbd5e1" opacity="0.45"/>
-          <path d="M1440,900 Q1530,850 1600,760 L1600,900 Z" fill="#93c5fd" opacity="0.30"/>
-          <!-- Top curved Navy banner -->
-          <path d="M0,0 L1600,0 L1600,122 L1450,122 Q1415,122 1390,145 Q1365,168 1320,168 L260,168 Q210,168 180,145 Q150,122 110,122 L0,122 Z" fill="#002654"/>
-          <!-- Right side gold & blue ribbons -->
-          <polygon points="1480,122 1600,0 1600,62 1538,122" fill="#f5b301"/>
-          <polygon points="1540,122 1600,62 1600,122" fill="#0b4db3"/>
-          <!-- Left angled divider inside header -->
-          <polygon points="0,0 325,0 265,148 0,148" fill="#001d42" opacity="0.7"/>
-          <line x1="325" y1="0" x2="265" y2="148" stroke="#f5b301" stroke-width="3" opacity="0.75"/>
-          <!-- White/Light border accent under curved header -->
-          <path d="M0,122 L110,122 Q150,122 180,145 Q210,168 260,168 L1320,168 Q1365,168 1390,145 Q1415,122 1450,122 L1600,122" fill="none" stroke="#f5b301" stroke-width="4" opacity="0.85"/>
+          <path d="M1330,900 Q1470,830 1600,680 L1600,900 Z" fill="#cbd5e1" opacity="0.45"/>
+          <path d="M1440,900 Q1530,855 1600,770 L1600,900 Z" fill="#93c5fd" opacity="0.30"/>
+
+          <!-- Top Header Banner: Low curved wing under left logo, clean flat edge across right -->
+          <path d="M0,0 L1600,0 L1600,118 L345,118 Q290,118 258,142 Q226,166 175,166 L0,166 Z" fill="#002654"/>
+
+          <!-- Darker navy left wedge behind shield logo -->
+          <path d="M0,0 L292,0 L240,156 Q215,166 175,166 L0,166 Z" fill="#001b3d"/>
+          <line x1="292" y1="0" x2="238" y2="156" stroke="#f5b301" stroke-width="3" opacity="0.85"/>
+
+          <!-- Crisp gold bottom trim following the left wing curve -->
+          <path d="M0,166 L175,166 Q226,166 258,142 Q290,118 345,118 L1425,118" fill="none" stroke="#f5b301" stroke-width="3.5"/>
+
+          <!-- Top-right diagonal gold & bright navy-blue accent ribbons matching reference -->
+          <polygon points="1425,118 1538,0 1595,0 1482,118" fill="#f5b301"/>
+          <polygon points="1482,118 1595,0 1600,0 1600,118" fill="#0b4db3"/>
         </svg>
 
         <!-- Logo Top Left (Original position with real transparent CCIB shield) -->
-        <div style="position:absolute; left:72px; top:10px; width:126px; height:136px; z-index:10;" class="flex items-center justify-center">
+        <div style="position:absolute; left:64px; top:10px; width:128px; height:142px; z-index:10;" class="flex items-center justify-center">
           ${logoInner}
         </div>
 
         <!-- Main Title (Original centered layout with clear gap above Date Pill) -->
-        <div style="position:absolute; left:220px; top:12px; width:1240px; z-index:10; text-align:center;">
+        <div style="position:absolute; left:270px; top:12px; width:1200px; z-index:10; text-align:center;">
           <div style="font-size:46px; line-height:1.18; white-space:nowrap;" class="font-extrabold tracking-tight">
             <span style="color:#ffffff;">${escapeHtml(state.titlePrefix)}</span>
             <span style="color:#facc15; margin-left:10px;">${escapeHtml(state.titleHighlight)}</span>
@@ -1055,7 +1071,7 @@
         </div>
 
         <!-- Date Range Pill (Centered cleanly with margin above and below) -->
-        <div style="position:absolute; left:50%; top:92px; transform:translateX(-50%); height:54px; z-index:11; padding:0 40px 10px;" class="date-pill rounded-full flex items-center justify-center">
+        <div style="position:absolute; left:54%; top:88px; transform:translateX(-50%); height:56px; z-index:11; padding:0 42px 11px;" class="date-pill rounded-full flex items-center justify-center">
           <span style="font-size:26px; line-height:1.18; color:#facc15;" class="font-bold tracking-wide whitespace-nowrap">${escapeHtml(state.dateRange)}</span>
         </div>
 
