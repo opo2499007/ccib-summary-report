@@ -60,11 +60,11 @@
       background-color: #eef2f6;
     }
 
-    /* Header Date Pill - Clean White matching Looker Studio Date Filter */
+    /* Header Date Pill - Original centered pill layout in solid Navy #002654 (export-safe) */
     .date-pill {
-      background-color: #ffffff;
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 4px 10px rgba(0, 26, 61, 0.25);
+      background-color: #002654;
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 6px 14px rgba(0, 26, 61, 0.28);
     }
 
     /* Column Header Pills - Solid Flat Colors (Zero html2canvas checkerboard artifacts) */
@@ -834,7 +834,7 @@
       const showDelta = state.showDelta;
 
       // Dynamic geometry for clean spacing even if user adds/removes rows
-      const gridTop = 258;
+      const gridTop = 266;
       const bottomMargin = 24;
       const availH = 900 - gridTop - bottomMargin;
       const hasCashback = rows.some(r => r.rowType === 'cashback');
@@ -843,12 +843,12 @@
       const stdRowH = Math.max(46, Math.min(72, Math.floor((availH - gap * (rowCount - 1) - cashbackExtra) / rowCount)));
 
       // Column X layout (shifted cleanly depending on showTurnover)
-      const leftCardX = 16;
-      const leftCardW = 286;
-      const tableX = 338;
+      const leftCardX = 22;
+      const leftCardW = 270;
+      const tableX = 342;
 
       const colW = showTurnover
-        ? { cat: 320, cases: 184, suspects: 184, value: 256, turn: 244 }
+        ? { cat: 318, cases: 182, suspects: 182, value: 252, turn: 242 }
         : { cat: 378, cases: 215, suspects: 215, value: 360, turn: 0 };
       const colGap = showTurnover ? 18 : 22;
 
@@ -870,10 +870,10 @@
 
       const firstCy = rowMeta.length > 0 ? rowMeta[0].cy : 400;
       const lastCy = rowMeta.length > 0 ? rowMeta[rowMeta.length - 1].cy : 400;
-      const trunkX = 302;
+      const trunkX = 314;
 
       // Build connector tree SVG (from column header lock down to all rows)
-      const lockAnchorY = 200;
+      const lockAnchorY = 212;
       let connectorPaths = `
         <path d="M ${xCat} ${lockAnchorY} L ${trunkX + 12} ${lockAnchorY} Q ${trunkX} ${lockAnchorY} ${trunkX} ${lockAnchorY + 12} L ${trunkX} ${lastCy - 12}" fill="none" stroke="#146ef5" stroke-width="4" stroke-linecap="round"/>
       `;
@@ -951,8 +951,8 @@
               ${arrowRightSvg(18, '#16a34a')}
             </div>
 
-            <div style="position:absolute; left:${xValue}px; top:${y}px; width:${wideW}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 16px 18px;" class="pill-green rounded-[18px]">
-              ${r.valueDelta ? `<div style="font-size:13px; line-height:1.2; color:#166534; background-color:#dcfce7; border:1px solid #86efac; border-radius:999px; padding:1px 12px 6px; margin-bottom:2px;" class="font-bold">${escapeHtml(r.valueDelta)}</div>` : ''}
+            <div style="position:absolute; left:${xValue}px; top:${y}px; width:${wideW}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 16px 26px;" class="pill-green rounded-[18px]">
+              ${r.valueDelta ? `<div style="font-size:13px; line-height:1.2; color:#166534; background-color:#dcfce7; border:1px solid #86efac; border-radius:999px; padding:1px 12px 6px; margin-bottom:0px;" class="font-bold">${escapeHtml(r.valueDelta)}</div>` : ''}
               <div style="font-size:${r.value.length > 18 ? (showTurnover ? 28 : 24) : (showTurnover ? 32 : 27)}px; line-height:1.2; color:#15803d;" class="font-extrabold text-center">
                 ${escapeHtml(r.value)}
               </div>
@@ -964,7 +964,7 @@
         const isDash = !r.value || r.value.trim() === '—' || r.value.trim() === '-';
         return `
           <!-- Row ${escapeHtml(r.id)} -->
-          <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-cat rounded-[16px] flex items-center px-4 pb-2.5 gap-3">
+          <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-cat rounded-[22px] flex items-center px-4 pb-2.5 gap-3">
             <div style="width:${iconSize}px; height:${iconSize}px;" class="shrink-0 flex items-center justify-center">
               ${renderIconHtml(r)}
             </div>
@@ -977,7 +977,7 @@
             ${arrowRightSvg(18, '#004aad')}
           </div>
 
-          <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-2.5">
+          <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[22px] pb-2.5">
             <div style="line-height:1.18; color:#002654;" class="flex items-baseline gap-1">
               <span style="font-size:${Math.max(19, numFontSize - 2)}px;" class="font-extrabold">${escapeHtml(r.cases)}</span>
               <span style="font-size:${Math.max(14, numFontSize - 10)}px;" class="font-semibold">ราย</span>
@@ -989,7 +989,7 @@
             ${arrowRightSvg(18, '#146ef5')}
           </div>
 
-          <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-2.5">
+          <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[22px] pb-2.5">
             <div style="line-height:1.18; color:#002654;" class="flex items-baseline gap-1">
               <span style="font-size:${Math.max(19, numFontSize - 2)}px;" class="font-extrabold">${escapeHtml(r.suspects)}</span>
               <span style="font-size:${Math.max(14, numFontSize - 10)}px;" class="font-semibold">คน</span>
@@ -1001,7 +1001,7 @@
             ${arrowRightSvg(18, '#146ef5')}
           </div>
 
-          <div style="position:absolute; left:${xValue}px; top:${y}px; width:${colW.value}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 8px;" class="pill-val rounded-[16px] pb-2.5">
+          <div style="position:absolute; left:${xValue}px; top:${y}px; width:${colW.value}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 8px;" class="pill-val rounded-[22px] pb-2.5">
             <div style="font-size:${Math.max(18, valFontSize - 2)}px; line-height:1.18; color:#dc2626;" class="font-extrabold text-center">
               ${escapeHtml(r.value || '—')}
             </div>
@@ -1009,7 +1009,7 @@
           </div>
 
           ${showTurnover && r.turnover && r.turnover.trim() !== '' ? `
-            <div style="position:absolute; left:${xTurn}px; top:${y}px; width:${colW.turn}px; height:${h}px;" class="pill-turn rounded-[16px] flex items-center justify-center px-3 pb-2.5">
+            <div style="position:absolute; left:${xTurn}px; top:${y}px; width:${colW.turn}px; height:${h}px;" class="pill-turn rounded-[22px] flex items-center justify-center px-3 pb-2.5">
               <div style="font-size:${r.turnover.length > 18 ? 19 : r.turnover.length > 13 ? 21 : 25}px;" class="font-extrabold text-[#0f172a] text-center leading-tight">
                 ${escapeHtml(r.turnover)}
               </div>
@@ -1020,38 +1020,43 @@
 
       // Full 1600×900 Canvas Markup
       canvas.innerHTML = `
-        <!-- Clean Navy Header Banner & Gold Accent Bar (matching บช.สอท. Dashboard) -->
+        <!-- Original Curved Header Layout & Diagonal Ribbons (in Navy #002654 + Gold #f5b301 Palette, Export-Safe Solid Fills) -->
         <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;">
-          <!-- Top Solid Navy Header -->
-          <rect x="0" y="0" width="1600" height="142" fill="#002654"/>
-          <!-- Crisp Gold Bottom Bar -->
-          <rect x="0" y="138" width="1600" height="6" fill="#f5b301"/>
-          <!-- Subtle right gold diagonal accent -->
-          <polygon points="1510,0 1600,0 1600,138 1455,138" fill="#003578"/>
-          <polygon points="1560,0 1600,0 1600,138 1520,138" fill="#f5b301"/>
-          <!-- Clean bottom-left accent strip -->
-          <polygon points="0,900 0,810 90,900" fill="#002654" opacity="0.08"/>
+          <!-- Bottom left diagonal navy/blue ribbons -->
+          <polygon points="0,900 0,680 185,900" fill="#003578"/>
+          <polygon points="0,900 0,745 130,900" fill="#002654"/>
+          <polygon points="0,635 0,655 208,900 228,900" fill="#93c5fd" opacity="0.45"/>
+          <!-- Bottom right soft sweep -->
+          <path d="M1350,900 Q1480,820 1600,660 L1600,900 Z" fill="#cbd5e1" opacity="0.45"/>
+          <path d="M1440,900 Q1530,850 1600,760 L1600,900 Z" fill="#93c5fd" opacity="0.30"/>
+          <!-- Top curved Navy banner -->
+          <path d="M0,0 L1600,0 L1600,122 L1450,122 Q1415,122 1390,145 Q1365,168 1320,168 L260,168 Q210,168 180,145 Q150,122 110,122 L0,122 Z" fill="#002654"/>
+          <!-- Right side gold & blue ribbons -->
+          <polygon points="1480,122 1600,0 1600,62 1538,122" fill="#f5b301"/>
+          <polygon points="1540,122 1600,62 1600,122" fill="#0b4db3"/>
+          <!-- Left angled divider inside header -->
+          <polygon points="0,0 325,0 265,148 0,148" fill="#001d42" opacity="0.7"/>
+          <line x1="325" y1="0" x2="265" y2="148" stroke="#f5b301" stroke-width="3" opacity="0.75"/>
+          <!-- White/Light border accent under curved header -->
+          <path d="M0,122 L110,122 Q150,122 180,145 Q210,168 260,168 L1320,168 Q1365,168 1390,145 Q1415,122 1450,122 L1600,122" fill="none" stroke="#f5b301" stroke-width="4" opacity="0.85"/>
         </svg>
 
-        <!-- Logo Top Left -->
-        <div style="position:absolute; left:42px; top:10px; width:118px; height:120px; z-index:10;" class="flex items-center justify-center">
+        <!-- Logo Top Left (Original position with real transparent CCIB shield) -->
+        <div style="position:absolute; left:72px; top:10px; width:126px; height:136px; z-index:10;" class="flex items-center justify-center">
           ${logoInner}
         </div>
 
-        <!-- Main Title (sized safely so Date Pill never overlaps) -->
-        <div style="position:absolute; left:172px; top:26px; width:830px; z-index:10; text-align:left;">
-          <div style="font-size:38px; line-height:1.25; white-space:nowrap;" class="font-extrabold tracking-tight">
+        <!-- Main Title (Original centered layout with clear gap above Date Pill) -->
+        <div style="position:absolute; left:220px; top:12px; width:1240px; z-index:10; text-align:center;">
+          <div style="font-size:46px; line-height:1.18; white-space:nowrap;" class="font-extrabold tracking-tight">
             <span style="color:#ffffff;">${escapeHtml(state.titlePrefix)}</span>
-            <span style="color:#facc15; margin-left:8px;">${escapeHtml(state.titleHighlight)}</span>
-          </div>
-          <div style="font-size:19px; line-height:1.3; color:#cbd5e1; margin-top:4px;" class="font-medium">
-            กองบัญชาการตำรวจสืบสวนสอบสวนอาชญากรรมทางเทคโนโลยี
+            <span style="color:#facc15; margin-left:10px;">${escapeHtml(state.titleHighlight)}</span>
           </div>
         </div>
 
-        <!-- Date Range Pill (Top Right matching Looker Studio Date Filter, generous padding-bottom for html2canvas) -->
-        <div style="position:absolute; right:96px; top:43px; height:54px; z-index:11; padding:0 24px 12px;" class="date-pill rounded-xl flex items-center justify-center">
-          <span style="font-size:21px; line-height:1.2; color:#002654;" class="font-bold whitespace-nowrap">${escapeHtml(state.dateRange)}</span>
+        <!-- Date Range Pill (Centered cleanly with margin above and below) -->
+        <div style="position:absolute; left:50%; top:92px; transform:translateX(-50%); height:54px; z-index:11; padding:0 40px 10px;" class="date-pill rounded-full flex items-center justify-center">
+          <span style="font-size:26px; line-height:1.18; color:#facc15;" class="font-bold tracking-wide whitespace-nowrap">${escapeHtml(state.dateRange)}</span>
         </div>
 
         <!-- Connector Lines SVG -->
@@ -1072,8 +1077,8 @@
           </div>
           <div style="font-size:32px; line-height:1.25; color:#ffffff; margin-bottom:4px;" class="font-bold">${escapeHtml(state.totalCard.label)}</div>
           <div style="display:flex; align-items:baseline; justify-content:center; gap:8px; line-height:1.2; margin-bottom:24px;">
-            <span style="font-size:${total.cases.length > 5 ? '58px' : '78px'}; color:#facc15;" class="font-extrabold">${escapeHtml(total.cases)}</span>
-            <span style="font-size:32px; color:#facc15;" class="font-bold">${escapeHtml(state.totalCard.unit)}</span>
+            <span style="font-size:${total.cases.length >= 6 ? '42px' : total.cases.length >= 4 ? '52px' : '72px'}; color:#facc15;" class="font-extrabold">${escapeHtml(total.cases)}</span>
+            <span style="font-size:${total.cases.length >= 6 ? '22px' : total.cases.length >= 4 ? '25px' : '28px'}; color:#facc15;" class="font-bold">${escapeHtml(state.totalCard.unit)}</span>
           </div>
           ${showDelta && total.delta ? `
             <div style="width:86%; height:58px; background-color:#ffffff; border-radius:999px; display:flex; align-items:center; justify-content:center; padding-bottom:13px;">
@@ -1083,7 +1088,7 @@
         </div>
 
         <!-- Column Headers (padding-bottom compensates Thai baseline in html2canvas) -->
-        <div style="position:absolute; left:${xCat}px; top:166px; width:${colW.cat}px; height:76px; z-index:6; padding:0 18px 14px;" class="col-hdr-navy rounded-[16px] flex items-center gap-3.5">
+        <div style="position:absolute; left:${xCat}px; top:178px; width:${colW.cat}px; height:74px; z-index:6; padding:0 18px 14px;" class="col-hdr-navy rounded-[28px] flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-sky-400/20 border border-sky-300/40 flex items-center justify-center shrink-0">
             <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none">
               <path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/>
@@ -1094,20 +1099,20 @@
           <div style="font-size:21px; line-height:1.18; color:#ffffff;" class="font-bold">${formatMultiline(state.colHeaderCat)}</div>
         </div>
 
-        <div style="position:absolute; left:${xCases}px; top:166px; width:${colW.cases}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-blue rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xCases}px; top:178px; width:${colW.cases}px; height:74px; z-index:6; padding:0 12px 14px;" class="col-hdr-blue rounded-[28px] flex items-center justify-center">
           <div style="font-size:25px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderCases)}</div>
         </div>
 
-        <div style="position:absolute; left:${xSuspects}px; top:166px; width:${colW.suspects}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-midblue rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xSuspects}px; top:178px; width:${colW.suspects}px; height:74px; z-index:6; padding:0 12px 14px;" class="col-hdr-midblue rounded-[28px] flex items-center justify-center">
           <div style="font-size:21px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderSuspects)}</div>
         </div>
 
-        <div style="position:absolute; left:${xValue}px; top:166px; width:${colW.value}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-red rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xValue}px; top:178px; width:${colW.value}px; height:74px; z-index:6; padding:0 12px 14px;" class="col-hdr-red rounded-[28px] flex items-center justify-center">
           <div style="font-size:20px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderValue)}</div>
         </div>
 
         ${showTurnover ? `
-          <div style="position:absolute; left:${xTurn}px; top:166px; width:${colW.turn}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-gold rounded-[16px] flex items-center justify-center">
+          <div style="position:absolute; left:${xTurn}px; top:178px; width:${colW.turn}px; height:74px; z-index:6; padding:0 12px 14px;" class="col-hdr-gold rounded-[28px] flex items-center justify-center">
             <div style="font-size:19px; line-height:1.18; color:#0f172a;" class="font-bold text-center">${formatMultiline(state.colHeaderTurnover)}</div>
           </div>
         ` : ''}
