@@ -556,7 +556,7 @@
         colHeaderCases: 'ราย',
         colHeaderSuspects: 'ผู้ต้องหา\n(คน)',
         colHeaderValue: 'มูลค่าของกลาง\nที่ตรวจยึด (บาท)',
-        colHeaderTurnover: 'เงินหมุนเวียนต่อปี\n(บาท)',
+        colHeaderTurnover: 'เงินหมุนเวียน\n(บาท)',
         showDelta: true,
         showTurnover: true,
         totalCard: {
@@ -594,7 +594,7 @@
             suspectsDelta: '+486',
             value: '62,355,000',
             valueDelta: '+0',
-            turnover: '5,582,000,000',
+            turnover: '5,582,000,000 ต่อเดือน',
             rowType: 'standard',
             titleColor: '#0f172a',
             includeInTotal: true
@@ -925,7 +925,7 @@
           const wideW = showTurnover ? (colW.value + colGap + colW.turn) : colW.value;
           return `
             <!-- Cashback Row -->
-            <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-green rounded-[18px] flex items-center px-4 pb-1.5 gap-3">
+            <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-green rounded-[18px] flex items-center px-4 pb-2.5 gap-3">
               <div style="width:${iconSize + 4}px; height:${iconSize + 4}px;" class="shrink-0 flex items-center justify-center">
                 ${renderIconHtml(r)}
               </div>
@@ -938,7 +938,7 @@
               ${arrowRightSvg(18, '#0f5132')}
             </div>
 
-            <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[18px] pb-1.5">
+            <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[18px] pb-2.5">
               <div style="line-height:1.2; color:#002654;" class="flex items-baseline gap-1">
                 <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.cases)}</span>
                 <span style="font-size:${Math.max(15, numFontSize - 9)}px;" class="font-semibold">ราย</span>
@@ -950,7 +950,7 @@
               ${arrowRightSvg(18, '#16a34a')}
             </div>
 
-            <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[18px] pb-1.5">
+            <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[18px] pb-2.5">
               <div style="line-height:1.2; color:#002654;" class="flex items-baseline gap-1">
                 <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.suspects)}</span>
                 <span style="font-size:${Math.max(15, numFontSize - 9)}px;" class="font-semibold">คน</span>
@@ -962,8 +962,8 @@
               ${arrowRightSvg(18, '#16a34a')}
             </div>
 
-            <div style="position:absolute; left:${xValue}px; top:${y}px; width:${wideW}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4px 16px 10px;" class="pill-green rounded-[18px]">
-              ${r.valueDelta ? `<div style="font-size:13px; line-height:1.2; color:#166534; background-color:#dcfce7; border:1px solid #86efac; border-radius:999px; padding:2px 12px 4px; margin-bottom:2px;" class="font-bold">${escapeHtml(r.valueDelta)}</div>` : ''}
+            <div style="position:absolute; left:${xValue}px; top:${y}px; width:${wideW}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 16px 18px;" class="pill-green rounded-[18px]">
+              ${r.valueDelta ? `<div style="font-size:13px; line-height:1.2; color:#166534; background-color:#dcfce7; border:1px solid #86efac; border-radius:999px; padding:1px 12px 6px; margin-bottom:2px;" class="font-bold">${escapeHtml(r.valueDelta)}</div>` : ''}
               <div style="font-size:${r.value.length > 18 ? (showTurnover ? 28 : 24) : (showTurnover ? 32 : 27)}px; line-height:1.2; color:#15803d;" class="font-extrabold text-center">
                 ${escapeHtml(r.value)}
               </div>
@@ -975,7 +975,7 @@
         const isDash = !r.value || r.value.trim() === '—' || r.value.trim() === '-';
         return `
           <!-- Row ${escapeHtml(r.id)} -->
-          <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-cat rounded-[16px] flex items-center px-4 pb-1.5 gap-3">
+          <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-cat rounded-[16px] flex items-center px-4 pb-2.5 gap-3">
             <div style="width:${iconSize}px; height:${iconSize}px;" class="shrink-0 flex items-center justify-center">
               ${renderIconHtml(r)}
             </div>
@@ -988,7 +988,7 @@
             ${arrowRightSvg(18, '#004aad')}
           </div>
 
-          <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-1.5">
+          <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-2.5">
             <div style="line-height:1.18; color:#002654;" class="flex items-baseline gap-1">
               <span style="font-size:${Math.max(19, numFontSize - 2)}px;" class="font-extrabold">${escapeHtml(r.cases)}</span>
               <span style="font-size:${Math.max(14, numFontSize - 10)}px;" class="font-semibold">ราย</span>
@@ -1000,7 +1000,7 @@
             ${arrowRightSvg(18, '#146ef5')}
           </div>
 
-          <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-1.5">
+          <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center;" class="pill-num rounded-[16px] pb-2.5">
             <div style="line-height:1.18; color:#002654;" class="flex items-baseline gap-1">
               <span style="font-size:${Math.max(19, numFontSize - 2)}px;" class="font-extrabold">${escapeHtml(r.suspects)}</span>
               <span style="font-size:${Math.max(14, numFontSize - 10)}px;" class="font-semibold">คน</span>
@@ -1012,7 +1012,7 @@
             ${arrowRightSvg(18, '#146ef5')}
           </div>
 
-          <div style="position:absolute; left:${xValue}px; top:${y}px; width:${colW.value}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 8px;" class="pill-val rounded-[16px] pb-1.5">
+          <div style="position:absolute; left:${xValue}px; top:${y}px; width:${colW.value}px; height:${h}px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 8px;" class="pill-val rounded-[16px] pb-2.5">
             <div style="font-size:${Math.max(18, valFontSize - 2)}px; line-height:1.18; color:#dc2626;" class="font-extrabold text-center">
               ${escapeHtml(r.value || '—')}
             </div>
@@ -1020,8 +1020,8 @@
           </div>
 
           ${showTurnover && r.turnover && r.turnover.trim() !== '' ? `
-            <div style="position:absolute; left:${xTurn}px; top:${y}px; width:${colW.turn}px; height:${h}px;" class="pill-turn rounded-[16px] flex items-center justify-center px-3 pb-1.5">
-              <div style="font-size:${r.turnover.length > 13 ? 21 : 25}px;" class="font-extrabold text-[#0f172a] text-center leading-tight">
+            <div style="position:absolute; left:${xTurn}px; top:${y}px; width:${colW.turn}px; height:${h}px;" class="pill-turn rounded-[16px] flex items-center justify-center px-3 pb-2.5">
+              <div style="font-size:${r.turnover.length > 18 ? 19 : r.turnover.length > 13 ? 21 : 25}px;" class="font-extrabold text-[#0f172a] text-center leading-tight">
                 ${escapeHtml(r.turnover)}
               </div>
             </div>
@@ -1061,7 +1061,7 @@
         </div>
 
         <!-- Date Range Pill (Top Right matching Looker Studio Date Filter, generous padding-bottom for html2canvas) -->
-        <div style="position:absolute; right:96px; top:43px; height:54px; z-index:11; padding:0 24px 6px;" class="date-pill rounded-xl flex items-center justify-center">
+        <div style="position:absolute; right:96px; top:43px; height:54px; z-index:11; padding:0 24px 12px;" class="date-pill rounded-xl flex items-center justify-center">
           <span style="font-size:21px; line-height:1.2; color:#002654;" class="font-bold whitespace-nowrap">${escapeHtml(state.dateRange)}</span>
         </div>
 
@@ -1071,7 +1071,7 @@
         </svg>
 
         <!-- Left Hero Total Card -->
-        <div style="position:absolute; left:${leftCardX}px; top:${totalCardY}px; width:${leftCardW}px; height:${totalCardH}px; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 16px; text-align:center;" class="total-hero-card rounded-[24px]">
+        <div style="position:absolute; left:${leftCardX}px; top:${totalCardY}px; width:${leftCardW}px; height:${totalCardH}px; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px 16px 38px; text-align:center;" class="total-hero-card rounded-[24px]">
           <div style="width:96px; height:76px; margin-bottom:10px;">
             <svg viewBox="0 0 110 86" class="w-full h-full">
               <circle cx="32" cy="54" r="21" fill="none" stroke="#facc15" stroke-width="8"/>
@@ -1081,20 +1081,20 @@
               <path d="M32 28v5M78 28v5" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
             </svg>
           </div>
-          <div style="font-size:32px; line-height:1.25; color:#ffffff; margin-bottom:6px;" class="font-bold">${escapeHtml(state.totalCard.label)}</div>
-          <div style="display:flex; align-items:baseline; justify-content:center; gap:8px; line-height:1.15; margin-bottom:18px;">
+          <div style="font-size:32px; line-height:1.25; color:#ffffff; margin-bottom:4px;" class="font-bold">${escapeHtml(state.totalCard.label)}</div>
+          <div style="display:flex; align-items:baseline; justify-content:center; gap:8px; line-height:1.15; margin-bottom:14px;">
             <span style="font-size:${total.cases.length > 5 ? '58px' : '78px'}; color:#facc15;" class="font-extrabold">${escapeHtml(total.cases)}</span>
             <span style="font-size:32px; color:#facc15;" class="font-bold">${escapeHtml(state.totalCard.unit)}</span>
           </div>
           ${showDelta && total.delta ? `
-            <div style="width:86%; height:58px; background-color:#ffffff; border-radius:999px; display:flex; align-items:center; justify-content:center; padding-bottom:8px;">
+            <div style="width:86%; height:58px; background-color:#ffffff; border-radius:999px; display:flex; align-items:center; justify-content:center; padding-bottom:13px;">
               <span style="font-size:28px; line-height:1.15; color:#002654;" class="font-extrabold">(${escapeHtml(total.delta)})</span>
             </div>
           ` : ''}
         </div>
 
         <!-- Column Headers (padding-bottom compensates Thai baseline in html2canvas) -->
-        <div style="position:absolute; left:${xCat}px; top:166px; width:${colW.cat}px; height:76px; z-index:6; padding:0 18px 6px;" class="col-hdr-navy rounded-[16px] flex items-center gap-3.5">
+        <div style="position:absolute; left:${xCat}px; top:166px; width:${colW.cat}px; height:76px; z-index:6; padding:0 18px 14px;" class="col-hdr-navy rounded-[16px] flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-xl bg-sky-400/20 border border-sky-300/40 flex items-center justify-center shrink-0">
             <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none">
               <path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/>
@@ -1105,20 +1105,20 @@
           <div style="font-size:21px; line-height:1.18; color:#ffffff;" class="font-bold">${formatMultiline(state.colHeaderCat)}</div>
         </div>
 
-        <div style="position:absolute; left:${xCases}px; top:166px; width:${colW.cases}px; height:76px; z-index:6; padding:0 12px 6px;" class="col-hdr-blue rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xCases}px; top:166px; width:${colW.cases}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-blue rounded-[16px] flex items-center justify-center">
           <div style="font-size:25px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderCases)}</div>
         </div>
 
-        <div style="position:absolute; left:${xSuspects}px; top:166px; width:${colW.suspects}px; height:76px; z-index:6; padding:0 12px 6px;" class="col-hdr-midblue rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xSuspects}px; top:166px; width:${colW.suspects}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-midblue rounded-[16px] flex items-center justify-center">
           <div style="font-size:21px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderSuspects)}</div>
         </div>
 
-        <div style="position:absolute; left:${xValue}px; top:166px; width:${colW.value}px; height:76px; z-index:6; padding:0 12px 6px;" class="col-hdr-red rounded-[16px] flex items-center justify-center">
+        <div style="position:absolute; left:${xValue}px; top:166px; width:${colW.value}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-red rounded-[16px] flex items-center justify-center">
           <div style="font-size:20px; line-height:1.18; color:#ffffff;" class="font-bold text-center">${formatMultiline(state.colHeaderValue)}</div>
         </div>
 
         ${showTurnover ? `
-          <div style="position:absolute; left:${xTurn}px; top:166px; width:${colW.turn}px; height:76px; z-index:6; padding:0 12px 6px;" class="col-hdr-gold rounded-[16px] flex items-center justify-center">
+          <div style="position:absolute; left:${xTurn}px; top:166px; width:${colW.turn}px; height:76px; z-index:6; padding:0 12px 14px;" class="col-hdr-gold rounded-[16px] flex items-center justify-center">
             <div style="font-size:19px; line-height:1.18; color:#0f172a;" class="font-bold text-center">${formatMultiline(state.colHeaderTurnover)}</div>
           </div>
         ` : ''}
