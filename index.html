@@ -476,7 +476,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    const STORAGE_KEY = 'ccib_performance_infographic_v1';
+    const STORAGE_KEY = 'ccib_performance_infographic_v2';
 
     // Default Built-in Icons (Crisp SVGs matching the user's infographic)
     const BUILTIN_ICONS = {
@@ -1071,7 +1071,7 @@
         </svg>
 
         <!-- Left Hero Total Card -->
-        <div style="position:absolute; left:${leftCardX}px; top:${totalCardY}px; width:${leftCardW}px; height:${totalCardH}px; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px 16px 38px; text-align:center;" class="total-hero-card rounded-[24px]">
+        <div style="position:absolute; left:${leftCardX}px; top:${totalCardY}px; width:${leftCardW}px; height:${totalCardH}px; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 16px 42px; text-align:center;" class="total-hero-card rounded-[24px]">
           <div style="width:96px; height:76px; margin-bottom:10px;">
             <svg viewBox="0 0 110 86" class="w-full h-full">
               <circle cx="32" cy="54" r="21" fill="none" stroke="#facc15" stroke-width="8"/>
@@ -1082,7 +1082,7 @@
             </svg>
           </div>
           <div style="font-size:32px; line-height:1.25; color:#ffffff; margin-bottom:4px;" class="font-bold">${escapeHtml(state.totalCard.label)}</div>
-          <div style="display:flex; align-items:baseline; justify-content:center; gap:8px; line-height:1.15; margin-bottom:14px;">
+          <div style="display:flex; align-items:baseline; justify-content:center; gap:8px; line-height:1.2; margin-bottom:24px;">
             <span style="font-size:${total.cases.length > 5 ? '58px' : '78px'}; color:#facc15;" class="font-extrabold">${escapeHtml(total.cases)}</span>
             <span style="font-size:32px; color:#facc15;" class="font-bold">${escapeHtml(state.totalCard.unit)}</span>
           </div>
