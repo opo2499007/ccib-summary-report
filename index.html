@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสร้างภาพสรุปผลการปฏิบัติงาน บช.สอท.</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #eef3f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar for Editor */
+    .editor-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .editor-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .editor-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .editor-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Stage Scaling Container */
+    #preview-stage-wrapper {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px -12px rgba(0, 38, 84, 0.25);
+      background: #dce8f7;
+    }
+
+    /* Logical 16:9 Canvas (1600 x 900) */
+    #infographic-canvas {
+      width: 1600px;
+      height: 900px;
+      transform-origin: top left;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 12% 28%, rgba(37, 99, 235, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 92% 78%, rgba(56, 189, 248, 0.14) 0%, transparent 48%),
+        linear-gradient(135deg, #f8fbff 0%, #ebf4ff 48%, #f5f9ff 100%);
+    }
+
+    /* Subtle Tech Dot Pattern */
+    .bg-dot-pattern {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(37, 99, 235, 0.14) 2.2px, transparent 2.2px);
+      background-size: 20px 20px;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Header Styles */
+    .ccib-header-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 152px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Header Date Pill */
+    .date-pill {
+      background: linear-gradient(180deg, #003578 0%, #00214f 100%);
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 28, 70, 0.32), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    /* Column Header Pills */
+    .col-hdr-navy {
+      background: linear-gradient(180deg, #00509e 0%, #002b5c 100%);
+      box-shadow: 0 6px 14px rgba(0, 43, 92, 0.28), inset 0 2px 1px rgba(255,255,255,0.25);
+    }
+    .col-hdr-blue {
+      background: linear-gradient(180deg, #1b88ff 0%, #0056c8 100%);
+      box-shadow: 0 6px 14px rgba(0, 86, 200, 0.28), inset 0 2px 1px rgba(255,255,255,0.3);
+    }
+    .col-hdr-midblue {
+      background: linear-gradient(180deg, #126ad6 0%, #003f9c 100%);
+      box-shadow: 0 6px 14px rgba(0, 63, 156, 0.28), inset 0 2px 1px rgba(255,255,255,0.25);
+    }
+    .col-hdr-red {
+      background: linear-gradient(180deg, #ef2b2d 0%, #9f0707 100%);
+      box-shadow: 0 6px 14px rgba(159, 7, 7, 0.28), inset 0 2px 1px rgba(255,255,255,0.25);
+    }
+    .col-hdr-gold {
+      background: linear-gradient(180deg, #ffe066 0%, #f5b301 100%);
+      box-shadow: 0 6px 14px rgba(217, 155, 0, 0.28), inset 0 2px 1px rgba(255,255,255,0.5);
+    }
+
+    /* Left Total Card */
+    .total-hero-card {
+      background: linear-gradient(180deg, #0082f3 0%, #0047a8 58%, #003282 100%);
+      border: 4px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 18px 34px rgba(0, 50, 130, 0.34), inset 0 2px 6px rgba(255,255,255,0.35);
+    }
+
+    /* Data Row Pills */
+    .pill-cat {
+      background: linear-gradient(180deg, #f3f7fc 0%, #e1eaf6 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 8px rgba(15, 44, 89, 0.10), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .pill-num {
+      background: linear-gradient(180deg, #eaf4ff 0%, #cfe4ff 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 8px rgba(0, 74, 173, 0.12), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .pill-val {
+      background: linear-gradient(180deg, #ffe2e2 0%, #ffc4c4 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 8px rgba(185, 28, 28, 0.12), inset 0 1px 0 rgba(255,255,255,0.75);
+    }
+    .pill-turn {
+      background: linear-gradient(180deg, #fff1a8 0%, #ffd84d 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 3px 8px rgba(180, 125, 0, 0.16), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+    .pill-green {
+      background: linear-gradient(180deg, #dcf8b9 0%, #bce78a 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 5px 12px rgba(45, 118, 0, 0.16), inset 0 1px 0 rgba(255,255,255,0.85);
+    }
+
+    /* Fullscreen Modal Overlay */
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+
+    /* Tab Button Active */
+    .tab-btn.active {
+      background: #003578;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 53, 120, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top App Bar -->
+  <header class="bg-[#002654] text-white border-b border-blue-900/60 sticky top-0 z-30 shadow-md">
+    <div class="max-w-[1800px] mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-400/50 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-amber-300"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">ระบบสร้างภาพสรุปผลการปฏิบัติงาน บช.สอท.</h1>
+          <p class="text-[11px] text-blue-200 leading-tight truncate hidden sm:block">แก้ไขตัวเลข โลโก้ และหมวดหมู่ได้ทันที • ส่งออก 16:9 PNG / PDF พร้อมใช้งาน</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-toggle-editor" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-800/80 hover:bg-blue-700 text-xs font-medium transition">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>แก้ไขข้อมูล</span>
+        </button>
+        <button id="btn-open-sheet-sync" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs sm:text-sm font-bold shadow transition" title="ซิงค์ข้อมูลจาก Google Sheets">
+          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">ซิงค์ชีต</span>
+        </button>
+        <button id="btn-open-img-import" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold shadow transition" title="นำเข้าข้อมูลจากภาพ Dashboard">
+          <i data-lucide="scan-line" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">นำเข้าจากภาพ</span>
+        </button>
+        <button id="btn-fullscreen" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-800/70 hover:bg-blue-700 text-xs font-medium transition" title="ดูเต็มหน้าจอ">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          <span>เต็มจอ</span>
+        </button>
+        <button id="btn-export-png" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#002654] text-xs sm:text-sm font-bold shadow transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>PNG</span>
+        </button>
+        <button id="btn-export-pdf" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-lg bg-white hover:bg-blue-50 text-[#002654] text-xs sm:text-sm font-bold shadow transition">
+          <i data-lucide="file-down" class="w-4 h-4"></i>
+          <span>PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1800px] w-full mx-auto px-3 sm:px-4 py-4 flex flex-col lg:flex-row gap-4 min-h-0">
+
+    <!-- Left Editor Panel -->
+    <aside id="editor-panel" class="w-full lg:w-[410px] xl:w-[440px] shrink-0 bg-white rounded-2xl shadow-lg border border-slate-200/80 flex flex-col max-h-[calc(100vh-96px)] overflow-hidden">
+      <!-- Tabs -->
+      <div class="p-2.5 bg-slate-50 border-b border-slate-200 grid grid-cols-4 gap-1.5">
+        <button class="tab-btn active px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex flex-col items-center gap-1 transition" data-tab="rows">
+          <i data-lucide="table-2" class="w-4 h-4"></i>
+          <span>หมวดหมู่</span>
+        </button>
+        <button class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-200/70 flex flex-col items-center gap-1 transition" data-tab="header">
+          <i data-lucide="layout-template" class="w-4 h-4"></i>
+          <span>หัวข้อ/โลโก้</span>
+        </button>
+        <button class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-200/70 flex flex-col items-center gap-1 transition" data-tab="total">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          <span>ยอดรวม</span>
+        </button>
+        <button class="tab-btn px-2 py-2 rounded-xl text-[11px] sm:text-xs font-semibold text-slate-600 hover:bg-slate-200/70 flex flex-col items-center gap-1 transition" data-tab="data">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>บันทึก</span>
+        </button>
+      </div>
+
+      <!-- Tab Content Scroll Area -->
+      <div class="flex-1 overflow-y-auto editor-scroll p-3.5 space-y-3" id="editor-body">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </aside>
+
+    <!-- Right Live Preview Area -->
+    <section class="flex-1 min-w-0 flex flex-col gap-3">
+      <!-- Info Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 text-xs text-slate-600">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-medium border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            อัปเดตอัตโนมัติ
+          </span>
+          <span class="text-slate-400">•</span>
+          <span>ขนาดส่งออก 16:9 (<span id="export-res-label">1920×1080</span> px)</span>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="quick-toggle-delta" class="rounded text-[#003578] focus:ring-0" />
+            <span>แสดงยอดเพิ่ม (+...)</span>
+          </label>
+          <span class="text-slate-300">|</span>
+          <label class="inline-flex items-center gap-1.5 text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="quick-toggle-turnover" class="rounded text-[#003578] focus:ring-0" />
+            <span>แสดงเงินหมุนเวียน</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 16:9 Live Preview Stage -->
+      <div id="preview-stage-wrapper">
+        <div id="infographic-canvas">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Quick Tips Footer -->
+      <div class="bg-white/80 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-[#00509e] shrink-0"></i>
+          <span>สามารถอัปโหลดตราโลโก้ บช.สอท. และไอคอนประจำแต่ละหมวดหมู่เป็นไฟล์ PNG พื้นหลังโปร่งใสได้จากแผงด้านซ้าย ข้อมูลจะถูกบันทึกไว้ในเบราว์เซอร์อัตโนมัติ</span>
+        </div>
+        <div class="text-[11px] text-slate-400 font-medium">Prompt Font • 16:9 HD</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Hidden file inputs for uploads -->
+  <input type="file" id="upload-logo-input" accept="image/*" class="hidden" />
+  <input type="file" id="upload-row-icon-input" accept="image/*" class="hidden" />
+  <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" />
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-base font-bold text-slate-900">ยืนยันการดำเนินการ</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1">คุณต้องการดำเนินการนี้หรือไม่?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">ยกเลิก</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Preview Modal -->
+  <div id="fullscreen-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-4">
+    <button id="fullscreen-close-btn" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-lg transition">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <div id="fullscreen-stage" class="w-full max-w-[1400px] aspect-video relative overflow-hidden rounded-xl shadow-2xl bg-white"></div>
+  </div>
+
+  <!-- Export Loading Overlay -->
+  <div id="export-loading" class="fixed inset-0 z-[60] hidden items-center justify-center modal-backdrop">
+    <div class="bg-white rounded-2xl px-6 py-5 shadow-2xl flex items-center gap-3.5">
+      <div class="w-7 h-7 border-4 border-[#003578] border-t-transparent rounded-full animate-spin"></div>
+      <div>
+        <div class="text-sm font-bold text-slate-900" id="export-loading-title">กำลังสร้างไฟล์...</div>
+        <div class="text-xs text-slate-500">โปรดรอสักครู่เพื่อให้ฟอนต์และกราฟิกคมชัดที่สุด</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheets Sync Modal (Apps Script Web App Endpoint) -->
+  <div id="sheet-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col">
+      <div class="px-5 py-3.5 bg-[#002654] text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center">
+            <i data-lucide="sheet" class="w-4 h-4 text-sky-300"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold leading-tight">ซิงค์ข้อมูลจาก Google Sheets</h2>
+            <p class="text-[11px] text-blue-200 leading-tight">ดึงเฉพาะตัวเลขสรุปรวมผ่าน Google Apps Script (ปลอดภัย ไม่ดึงชื่อผู้ต้องหา)</p>
+          </div>
+        </div>
+        <button id="sheet-sync-close-btn" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">ลิงก์ Google Apps Script Web App (.../exec)</label>
+          <input type="url" id="inp-sheet-script-url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-sky-500 outline-none" />
+          <p class="text-[10px] text-slate-500 mt-1">ใส่แค่ครั้งแรกครั้งเดียว ระบบจะบันทึกไว้ในเบราว์เซอร์เครื่องนี้อัตโนมัติ</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">วันเริ่มยอดสะสม</label>
+            <input type="date" id="inp-sync-start" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" value="2026-10-01" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">วันสิ้นสุดยอดสะสม</label>
+            <input type="date" id="inp-sync-end" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">วันเริ่มยอดเพิ่ม (+...)</label>
+            <input type="date" id="inp-sync-delta-start" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">วันสิ้นสุดยอดเพิ่ม (+...)</label>
+            <input type="date" id="inp-sync-delta-end" class="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs bg-white" />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input type="checkbox" id="chk-sync-merge-prk" checked class="rounded text-[#003578]" />
+          <span class="font-medium text-slate-700">รวมหมวด พ.ร.ก.2566 เข้ากับอาชญากรรมทางเทคโนโลยี</span>
+        </label>
+
+        <div id="sheet-sync-status" class="hidden rounded-xl p-2.5 text-[11px] font-medium"></div>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-sheet-sync-cancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">ปิด</button>
+          <button id="btn-run-sheet-sync" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold inline-flex items-center gap-1.5 shadow transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <span>ดึงข้อมูลล่าสุด</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Import Modal (2-slot Dashboard screenshots + Optional Gemini AI Extraction + JSON Quick Paste) -->
+  <div id="img-import-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-[#002654] text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center">
+            <i data-lucide="scan-line" class="w-4 h-4 text-emerald-300"></i>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold leading-tight">นำเข้าข้อมูลจากภาพ Dashboard (Looker Studio)</h2>
+            <p class="text-[11px] text-blue-200 leading-tight">อัปโหลดภาพยอดสะสม และ/หรือ ภาพยอดรายวัน เพื่ออ่านตัวเลขหรือเทียบกรอกได้ทันที</p>
+          </div>
+        </div>
+        <button id="img-import-close-btn" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto editor-scroll p-4 sm:p-5 space-y-4">
+        <!-- Upload Dropzones -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Cumulative Image Slot -->
+          <div class="rounded-xl border-2 border-dashed border-blue-300 bg-blue-50/40 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-[#003578]">1. ภาพยอดสะสม (เช่น 1 ต.ค. - ปัจจุบัน)</div>
+              <button id="btn-clear-cum-img" class="hidden text-[11px] text-red-600 hover:underline">ล้างภาพ</button>
+            </div>
+            <div id="cum-img-preview-box" class="relative h-44 rounded-lg bg-white border border-slate-200 flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden hover:border-blue-500 transition">
+              <i data-lucide="image-up" class="w-7 h-7 text-blue-400 mb-1.5"></i>
+              <div class="text-xs font-medium text-slate-600">คลิกหรือวางภาพ (Ctrl+V) ที่นี่</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ใช้เป็นตัวเลขหลักในกราฟิก</div>
+            </div>
+            <input type="file" id="cum-img-file-input" accept="image/*" class="hidden" />
+          </div>
+
+          <!-- Daily Delta Image Slot -->
+          <div class="rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-bold text-emerald-800">2. ภาพยอดเพิ่ม / รายวัน (เช่น 15 ธ.ค.)</div>
+              <button id="btn-clear-daily-img" class="hidden text-[11px] text-red-600 hover:underline">ล้างภาพ</button>
+            </div>
+            <div id="daily-img-preview-box" class="relative h-44 rounded-lg bg-white border border-slate-200 flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden hover:border-emerald-500 transition">
+              <i data-lucide="calendar-plus" class="w-7 h-7 text-emerald-500 mb-1.5"></i>
+              <div class="text-xs font-medium text-slate-600">คลิกเพื่ออัปโหลดภาพยอดรายวัน</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">ใช้เติมตัวเลขสีน้ำเงิน (+...) อัตโนมัติ</div>
+            </div>
+            <input type="file" id="daily-img-file-input" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Optional Gemini API Key Box for Direct AI Reading -->
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+              <span class="text-xs font-bold text-slate-800">อ่านตัวเลขจากภาพอัตโนมัติด้วย AI (Gemini Vision)</span>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+              <input type="checkbox" id="chk-merge-prk" checked class="rounded text-[#003578]" />
+              <span>รวม พ.ร.ก.2566 เข้ากับอาชญากรรมทางเทคโนโลยี</span>
+            </label>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="password" id="inp-gemini-key" placeholder="วาง Gemini API Key (บันทึกไว้เฉพาะในเครื่องคุณ)" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white focus:ring-2 focus:ring-blue-500 outline-none" />
+            <button id="btn-run-ai-extract" class="px-4 py-2 rounded-lg bg-[#003578] hover:bg-[#004aad] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition shadow-sm">
+              <i data-lucide="wand-2" class="w-4 h-4"></i>
+              <span>อ่านตัวเลขจากภาพ</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            ไม่มี API Key? คุณสามารถส่งภาพทั้ง 2 ใบมาให้ AI ในแชตแปลงเป็นข้อความ JSON แล้วนำมาวางในช่องด้านล่าง หรือดูภาพด้านบนเทียบกรอกตัวเลขในตารางด่วนได้ทันที
+          </p>
+        </div>
+
+        <!-- Quick JSON Paste from Chat -->
+        <div class="rounded-xl bg-amber-50/50 border border-amber-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="clipboard-paste" class="w-4 h-4 text-amber-600"></i>
+              <span>ทางลัด: วางโค้ด JSON จากแชตเพื่ออัปเดตทุกช่องทันที</span>
+            </div>
+            <button id="btn-apply-quick-json" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-[#002654] text-xs font-bold transition shadow-sm">
+              นำข้อมูลเข้าสไลด์
+            </button>
+          </div>
+          <textarea id="inp-quick-json" rows="3" placeholder='วาง JSON ที่ได้จากแชตที่นี่ เช่น { "dateRange": "...", "totalCases": "980", ... }' class="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-[11px] font-mono focus:ring-2 focus:ring-amber-400 outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2 shrink-0">
+        <button id="btn-img-import-done" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'ccib_performance_infographic_v1';
+
+    // Default Built-in Icons (Crisp SVGs matching the user's infographic)
+    const BUILTIN_ICONS = {
+      www: {
+        label: 'โน้ตบุ๊ก WWW',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="10" y="13" width="44" height="30" rx="4" fill="#1e3a8a"/><rect x="14" y="17" width="36" height="22" rx="2" fill="#38bdf8"/><rect x="14" y="17" width="36" height="6" rx="1" fill="#0284c7"/><text x="32" y="34" text-anchor="middle" fill="#ffffff" font-family="Prompt, sans-serif" font-weight="800" font-size="11.5">www</text><path d="M5 44h54l-3 7H8l-3-7z" fill="#cbd5e1"/><path d="M24 44h16l-1 3H25l-1-3z" fill="#64748b"/></svg>`
+      },
+      gambling: {
+        label: 'พนันออนไลน์',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><g transform="rotate(14 40 30)"><rect x="26" y="10" width="26" height="36" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/><path d="M39 20l4.5 7h-3v4h-3v-4h-3l4.5-7z" fill="#1e293b"/><circle cx="36" cy="28" r="3" fill="#1e293b"/><circle cx="42" cy="28" r="3" fill="#1e293b"/></g><circle cx="24" cy="36" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3"/><circle cx="24" cy="36" r="12" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="24" cy="36" r="7" fill="#b91c1c"/><path d="M24 31l1.6 3.2 3.5.5-2.5 2.4.6 3.5L24 39l-3.2 1.6.6-3.5-2.5-2.4 3.5-.5L24 31z" fill="#ffffff"/></svg>`
+      },
+      people: {
+        label: 'กลุ่มคน (ศปน.)',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="18" cy="25" r="7" fill="#1d4ed8"/><path d="M6 48c0-7 5.5-12 12-12s12 5 12 12H6z" fill="#1d4ed8"/><circle cx="46" cy="25" r="7" fill="#1d4ed8"/><path d="M34 48c0-7 5.5-12 12-12s12 5 12 12H34z" fill="#1d4ed8"/><circle cx="32" cy="22" r="8.5" fill="#003578"/><path d="M18 51c0-8.2 6.3-14 14-14s14 5.8 14 14H18z" fill="#003578"/></svg>`
+      },
+      leaf: {
+        label: 'ใบไม้ (ยาเสพติด)',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><g fill="#22c55e" stroke="#15803d" stroke-width="1"><path d="M32 8c-4 10-5 22 0 34 5-12 4-24 0-34z"/><path d="M32 40c-9-11-18-17-24-17 4 8 12 15 24 19z"/><path d="M32 40c9-11 18-17 24-17-4 8-12 15-24 19z"/><path d="M32 42c-10-4-19-3-23 1 6 4 14 5 23 1z"/><path d="M32 42c10-4 19-3 23 1-6 4-14 5-23 1z"/></g><path d="M32 42v14" stroke="#15803d" stroke-width="3" stroke-linecap="round"/></svg>`
+      },
+      handcuffs: {
+        label: 'กุญแจมือ (ศต.คม.)',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="19" cy="39" r="11" fill="none" stroke="#00509e" stroke-width="5.5"/><circle cx="45" cy="39" r="11" fill="none" stroke="#00509e" stroke-width="5.5"/><path d="M24 29l4-8h8l4 8" fill="none" stroke="#00509e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="18" r="3" fill="#00509e"/><path d="M19 25v4M45 25v4" stroke="#003578" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      vape: {
+        label: 'บุหรี่ไฟฟ้า',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><g transform="rotate(42 32 32)"><rect x="25" y="14" width="14" height="36" rx="4" fill="#334155"/><rect x="28" y="20" width="8" height="22" rx="2" fill="#475569"/><rect x="29" y="8" width="6" height="8" rx="1.5" fill="#94a3b8"/><circle cx="32" cy="27" r="2.2" fill="#38bdf8"/><path d="M32 8c-3-4 2-6 5-5 4 1 6 5 1 8-2 1-5 0-6-3z" fill="#7dd3fc" opacity="0.85"/></g></svg>`
+      },
+      folder: {
+        label: 'แฟ้มคดีอื่นๆ',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M6 17a5 5 0 0 1 5-5h14l5 6h23a5 5 0 0 1 5 5v25a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V17z" fill="#f59e0b"/><path d="M6 24a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v24a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V24z" fill="#fbbf24"/><rect x="10" y="26" width="44" height="4" rx="2" fill="#fde68a" opacity="0.7"/></svg>`
+      },
+      gun: {
+        label: 'อาวุธปืน',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M7 18h46v11H31l-4 18H16l5-18H7V18z" fill="#1e293b"/><rect x="44" y="15" width="7" height="4" rx="1" fill="#334155"/><rect x="10" y="21" width="38" height="3.5" rx="1" fill="#475569"/><g transform="translate(36 32)"><rect x="0" y="6" width="6" height="14" rx="1" fill="#d97706"/><path d="M0 6l3-5 3 5H0z" fill="#fbbf24"/><rect x="9" y="6" width="6" height="14" rx="1" fill="#d97706"/><path d="M9 6l3-5 3 5H9z" fill="#fbbf24"/><rect x="18" y="6" width="6" height="14" rx="1" fill="#d97706"/><path d="M18 6l3-5 3 5h-6z" fill="#fbbf24"/></g></svg>`
+      },
+      cashback: {
+        label: 'คืนเงินผู้เสียหาย',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><ellipse cx="26" cy="44" rx="13" ry="5" fill="#f59e0b"/><path d="M13 36v8c0 2.8 5.8 5 13 5s13-2.2 13-5v-8c0 2.8-5.8 5-13 5s-13-2.2-13-5z" fill="#fbbf24"/><ellipse cx="26" cy="36" rx="13" ry="5" fill="#fde047"/><path d="M13 28v8c0 2.8 5.8 5 13 5s13-2.2 13-5v-8c0 2.8-5.8 5-13 5s-13-2.2-13-5z" fill="#f59e0b"/><ellipse cx="26" cy="28" rx="13" ry="5" fill="#fef08a"/><ellipse cx="42" cy="34" rx="12" ry="12" fill="#facc15" stroke="#d97706" stroke-width="2"/><text x="42" y="39" text-anchor="middle" fill="#92400e" font-weight="800" font-size="14">฿</text><path d="M18 16c6-7 20-8 27 0" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/><path d="M47 11l-1 6-6-1" fill="none" stroke="#1e293b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      shield: {
+        label: 'โล่ป้องกัน',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 6L10 15v16c0 14.5 9.4 24.4 22 28 12.6-3.6 22-13.5 22-28V15L32 6z" fill="#00509e"/><path d="M32 13l-15 6v12c0 10.2 6.2 17.5 15 20.5 8.8-3 15-10.3 15-20.5V19L32 13z" fill="#38bdf8"/><path d="M25 32l5 5 10-11" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      },
+      card: {
+        label: 'บัตร/บัญชีม้า',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="6" y="16" width="52" height="34" rx="6" fill="#0284c7"/><rect x="6" y="24" width="52" height="7" fill="#0f172a"/><rect x="13" y="37" width="16" height="6" rx="2" fill="#fde047"/></svg>`
+      },
+      alert: {
+        label: 'แจ้งเตือน',
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 9L5 54h54L32 9z" fill="#ef4444"/><rect x="29" y="24" width="6" height="16" rx="3" fill="#ffffff"/><circle cx="32" cy="46" r="3.5" fill="#ffffff"/></svg>`
+      }
+    };
+
+    // Default Shield Logo SVG (when no custom PNG uploaded)
+    const DEFAULT_LOGO_SVG = `
+      <svg viewBox="0 0 120 140" class="w-full h-full drop-shadow-md">
+        <path d="M60 4 L112 20 L106 86 C103 112 85 128 60 136 C35 128 17 112 14 86 L8 20 Z" fill="#003578" stroke="#facc15" stroke-width="5"/>
+        <path d="M60 14 L102 27 L97 84 C94 105 79 119 60 126 C41 119 26 105 23 84 L18 27 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.85"/>
+        <circle cx="60" cy="64" r="24" fill="#004ea8" stroke="#60a5fa" stroke-width="2"/>
+        <path d="M40 58 L60 44 L80 58 L60 82 Z" fill="#ef4444"/>
+        <path d="M40 58 L60 51 L80 58 L60 72 Z" fill="#ffffff"/>
+        <path d="M44 58 L60 53 L76 58 L60 66 Z" fill="#1d4ed8"/>
+        <text x="60" y="34" text-anchor="middle" fill="#fde047" font-family="Prompt, sans-serif" font-weight="800" font-size="11">POLICE</text>
+        <text x="60" y="102" text-anchor="middle" fill="#ffffff" font-family="Prompt, sans-serif" font-weight="700" font-size="9.5">CCIB</text>
+        <text x="60" y="114" text-anchor="middle" fill="#bfdbfe" font-family="Prompt, sans-serif" font-weight="600" font-size="7.5">บช.สอท.</text>
+      </svg>
+    `;
+
+    // Default state matching the user's attached infographic exactly
+    function createDefaultState() {
+      return {
+        titlePrefix: 'สรุปภาพรวมผลการปฏิบัติงานของ',
+        titleHighlight: 'บช.สอท.',
+        dateRange: 'ข้อมูลระหว่างวันที่ 1 ต.ค. – 13 ธ.ค. 69',
+        logoDataUrl: null,
+        colHeaderCat: 'อาชญากรรม\nทางเทคโนโลยี',
+        colHeaderCases: 'ราย',
+        colHeaderSuspects: 'ผู้ต้องหา\n(คน)',
+        colHeaderValue: 'มูลค่าของกลาง\nที่ตรวจยึด (บาท)',
+        colHeaderTurnover: 'เงินหมุนเวียนต่อปี\n(บาท)',
+        showDelta: true,
+        showTurnover: true,
+        totalCard: {
+          label: 'ผลการจับกุมรวม',
+          unit: 'ราย',
+          autoCalc: false,
+          manualCases: '944',
+          manualDelta: '+1,144'
+        },
+        rows: [
+          {
+            id: 'r1',
+            title: 'อาชญากรรม\nทางเทคโนโลยี',
+            icon: 'www',
+            customIcon: null,
+            cases: '534',
+            casesDelta: '+491',
+            suspects: '526',
+            suspectsDelta: '+176',
+            value: '20,714,000',
+            valueDelta: '+0',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r2',
+            title: 'พนันออนไลน์',
+            icon: 'gambling',
+            customIcon: null,
+            cases: '202',
+            casesDelta: '+486',
+            suspects: '204',
+            suspectsDelta: '+486',
+            value: '62,355,000',
+            valueDelta: '+0',
+            turnover: '5,582,000,000',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r3',
+            title: 'ศปน.\n(หน่วยกระเบ)',
+            icon: 'people',
+            customIcon: null,
+            cases: '63',
+            casesDelta: '+63',
+            suspects: '68',
+            suspectsDelta: '+68',
+            value: '1,654,320',
+            valueDelta: '+0',
+            turnover: '5,350,000 ต่อเดือน',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r4',
+            title: 'ศอ.ปส.\n(ยาเสพติด)',
+            icon: 'leaf',
+            customIcon: null,
+            cases: '35',
+            casesDelta: '+35',
+            suspects: '25',
+            suspectsDelta: '+25',
+            value: '400,000',
+            valueDelta: '+0',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r5',
+            title: 'ศต.คม.\n(ค้ามนุษย์)',
+            icon: 'handcuffs',
+            customIcon: null,
+            cases: '25',
+            casesDelta: '+25',
+            suspects: '19',
+            suspectsDelta: '+19',
+            value: '70,000',
+            valueDelta: '+0',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r6',
+            title: 'บุหรี่ไฟฟ้า',
+            icon: 'vape',
+            customIcon: null,
+            cases: '30',
+            casesDelta: '+30',
+            suspects: '29',
+            suspectsDelta: '+29',
+            value: '179,400',
+            valueDelta: '+0',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r7',
+            title: 'คดีประเภทอื่นๆ',
+            icon: 'folder',
+            customIcon: null,
+            cases: '48',
+            casesDelta: '+48',
+            suspects: '45',
+            suspectsDelta: '+45',
+            value: '415,000',
+            valueDelta: '+0',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0f172a',
+            includeInTotal: true
+          },
+          {
+            id: 'r8',
+            title: 'อาวุธปืน',
+            icon: 'gun',
+            customIcon: null,
+            cases: '32',
+            casesDelta: '+32',
+            suspects: '33',
+            suspectsDelta: '+33',
+            value: '—',
+            valueDelta: '',
+            turnover: '',
+            rowType: 'standard',
+            titleColor: '#0056b3',
+            includeInTotal: true
+          },
+          {
+            id: 'r9',
+            title: 'Money Cash Back\n(คืนเงินผู้เสียหาย)',
+            icon: 'cashback',
+            customIcon: null,
+            cases: '36',
+            casesDelta: '+36',
+            suspects: '36',
+            suspectsDelta: '+36',
+            value: '7,857,470.12 บาท',
+            valueDelta: 'ยอดเงินรวม',
+            turnover: '',
+            rowType: 'cashback',
+            titleColor: '#0f172a',
+            includeInTotal: false
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'rows';
+    let expandedRowId = 'r1';
+    let activeIconUploadRowId = null;
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+            return Object.assign(createDefaultState(), parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage load failed:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage save failed (possibly quota):', e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatMultiline(str) {
+      return escapeHtml(str).replace(/\n/g, '<br/>');
+    }
+
+    function parseNum(str) {
+      if (!str) return 0;
+      const cleaned = String(str).replace(/[^0-9.-]/g, '');
+      const n = parseFloat(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatInt(n) {
+      return Math.round(n).toLocaleString('en-US');
+    }
+
+    function getDisplayTotal() {
+      if (state.totalCard.autoCalc) {
+        const sumCases = state.rows
+          .filter(r => r.includeInTotal && r.rowType !== 'cashback')
+          .reduce((acc, r) => acc + parseNum(r.cases), 0);
+        const sumDelta = state.rows
+          .filter(r => r.includeInTotal && r.rowType !== 'cashback')
+          .reduce((acc, r) => acc + parseNum(r.casesDelta), 0);
+        return {
+          cases: formatInt(sumCases),
+          delta: (sumDelta >= 0 ? '+' : '') + formatInt(sumDelta)
+        };
+      }
+      return {
+        cases: state.totalCard.manualCases || '0',
+        delta: state.totalCard.manualDelta || '+0'
+      };
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'info'
+        ? 'bg-[#003578] text-white'
+        : 'bg-emerald-600 text-white';
+      toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${colors}`;
+      toast.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function renderIconHtml(row) {
+      if (row.customIcon) {
+        return `<img src="${row.customIcon}" alt="" class="w-full h-full object-contain" />`;
+      }
+      const def = BUILTIN_ICONS[row.icon] || BUILTIN_ICONS.www;
+      return def.svg;
+    }
+
+    // Small crisp blue arrow SVG between columns
+    function arrowRightSvg(w = 18, color = '#004aad') {
+      return `<svg width="${w}" height="18" viewBox="0 0 18 18" class="shrink-0"><path d="M2 9h10M8.5 5l4.5 4-4.5 4" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    // Main 16:9 Infographic Renderer
+    function renderCanvas(targetId = 'infographic-canvas') {
+      const canvas = document.getElementById(targetId);
+      if (!canvas) return;
+
+      const total = getDisplayTotal();
+      const rows = state.rows;
+      const rowCount = rows.length;
+      const showTurnover = state.showTurnover;
+      const showDelta = state.showDelta;
+
+      // Dynamic geometry for clean spacing even if user adds/removes rows
+      const gridTop = 258;
+      const bottomMargin = 24;
+      const availH = 900 - gridTop - bottomMargin;
+      const hasCashback = rows.some(r => r.rowType === 'cashback');
+      const gap = rowCount > 10 ? 6 : rowCount > 8 ? 8 : 10;
+      const cashbackExtra = hasCashback ? 18 : 0;
+      const stdRowH = Math.max(46, Math.min(72, Math.floor((availH - gap * (rowCount - 1) - cashbackExtra) / rowCount)));
+
+      // Column X layout (shifted cleanly depending on showTurnover)
+      const leftCardX = 16;
+      const leftCardW = 286;
+      const tableX = 338;
+
+      const colW = showTurnover
+        ? { cat: 320, cases: 184, suspects: 184, value: 256, turn: 244 }
+        : { cat: 378, cases: 215, suspects: 215, value: 360, turn: 0 };
+      const colGap = showTurnover ? 18 : 22;
+
+      const xCat = tableX;
+      const xCases = xCat + colW.cat + colGap;
+      const xSuspects = xCases + colW.cases + colGap;
+      const xValue = xSuspects + colW.suspects + colGap;
+      const xTurn = xValue + colW.value + colGap;
+
+      // Compute vertical centers of every row for the left elbow connector SVG
+      let curY = gridTop;
+      const rowMeta = rows.map(r => {
+        const h = r.rowType === 'cashback' ? stdRowH + cashbackExtra : stdRowH;
+        const y = curY;
+        const cy = y + h / 2;
+        curY += h + gap;
+        return { r, y, h, cy };
+      });
+
+      const firstCy = rowMeta.length > 0 ? rowMeta[0].cy : 400;
+      const lastCy = rowMeta.length > 0 ? rowMeta[rowMeta.length - 1].cy : 400;
+      const trunkX = 302;
+
+      // Build connector tree SVG (from column header lock down to all rows)
+      const lockAnchorY = 200;
+      let connectorPaths = `
+        <path d="M ${xCat} ${lockAnchorY} L ${trunkX + 12} ${lockAnchorY} Q ${trunkX} ${lockAnchorY} ${trunkX} ${lockAnchorY + 12} L ${trunkX} ${lastCy - 12}" fill="none" stroke="#0066dc" stroke-width="4" stroke-linecap="round"/>
+      `;
+      rowMeta.forEach(({ r, cy }) => {
+        const strokeColor = r.rowType === 'cashback' ? '#004aad' : '#0066dc';
+        if (cy === lastCy && r.rowType === 'cashback') {
+          connectorPaths += `
+            <path d="M ${trunkX} ${cy - 14} Q ${trunkX} ${cy} ${trunkX + 14} ${cy} L ${xCat - 6} ${cy}" fill="none" stroke="${strokeColor}" stroke-width="4" stroke-linecap="round"/>
+            <polygon points="${xCat - 2},${cy} ${xCat - 13},${cy - 6} ${xCat - 13},${cy + 6}" fill="${strokeColor}"/>
+          `;
+        } else {
+          connectorPaths += `
+            <line x1="${trunkX}" y1="${cy}" x2="${xCat - 7}" y2="${cy}" stroke="${strokeColor}" stroke-width="3.6"/>
+            <polygon points="${xCat - 2},${cy} ${xCat - 12},${cy - 5.5} ${xCat - 12},${cy + 5.5}" fill="${strokeColor}"/>
+          `;
+        }
+      });
+
+      // Left Hero Total Card Y position centered vertically relative to rows
+      const totalCardH = 384;
+      const totalCardY = Math.max(290, Math.min(480, Math.round((firstCy + lastCy - totalCardH) / 2)));
+
+      // Logo HTML
+      const logoInner = state.logoDataUrl
+        ? `<img src="${state.logoDataUrl}" alt="Logo" class="w-full h-full object-contain drop-shadow-md"/>`
+        : DEFAULT_LOGO_SVG;
+
+      // Build Rows HTML
+      const rowsHtml = rowMeta.map(({ r, y, h, cy }) => {
+        const isCashback = r.rowType === 'cashback';
+        const iconSize = Math.min(54, Math.max(38, h - 10));
+        const catFontSize = r.title.includes('\n') ? Math.min(24, Math.max(17, Math.round(h * 0.36))) : Math.min(27, Math.max(19, Math.round(h * 0.40)));
+        const numFontSize = Math.min(29, Math.max(20, Math.round(h * 0.43)));
+        const deltaFontSize = Math.min(18, Math.max(13, Math.round(h * 0.27)));
+        const valFontSize = r.value.length > 12 ? Math.min(23, Math.max(16, Math.round(h * 0.36))) : Math.min(28, Math.max(19, Math.round(h * 0.42)));
+
+        if (isCashback) {
+          const wideW = showTurnover ? (colW.value + colGap + colW.turn) : colW.value;
+          return `
+            <!-- Cashback Row -->
+            <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-green rounded-[22px] flex items-center px-4 gap-3">
+              <div style="width:${iconSize + 4}px; height:${iconSize + 4}px;" class="shrink-0 flex items-center justify-center">
+                ${renderIconHtml(r)}
+              </div>
+              <div style="font-size:${Math.max(18, catFontSize - 1)}px; color:${escapeHtml(r.titleColor)};" class="font-bold leading-[1.15]">
+                ${formatMultiline(r.title)}
+              </div>
+            </div>
+
+            <div style="position:absolute; left:${xCat + colW.cat + (colGap - 18)/2}px; top:${cy - 9}px;">
+              ${arrowRightSvg(18, '#0f5132')}
+            </div>
+
+            <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px;" class="pill-num rounded-[22px] flex flex-col items-center justify-center leading-tight">
+              <div class="flex items-baseline gap-1 text-[#001d4a]">
+                <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.cases)}</span>
+                <span style="font-size:${Math.max(16, numFontSize - 9)}px;" class="font-semibold">ราย</span>
+              </div>
+              ${showDelta && r.casesDelta ? `<div style="font-size:${deltaFontSize}px;" class="font-bold text-[#004aad] mt-0.5">(${escapeHtml(r.casesDelta)})</div>` : ''}
+            </div>
+
+            <div style="position:absolute; left:${xCases + colW.cases + (colGap - 18)/2}px; top:${cy - 9}px;">
+              ${arrowRightSvg(18, '#0f5132')}
+            </div>
+
+            <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px;" class="pill-num rounded-[22px] flex flex-col items-center justify-center leading-tight">
+              <div class="flex items-baseline gap-1 text-[#001d4a]">
+                <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.suspects)}</span>
+                <span style="font-size:${Math.max(16, numFontSize - 9)}px;" class="font-semibold">คน</span>
+              </div>
+              ${showDelta && r.suspectsDelta ? `<div style="font-size:${deltaFontSize}px;" class="font-bold text-[#004aad] mt-0.5">(${escapeHtml(r.suspectsDelta)})</div>` : ''}
+            </div>
+
+            <div style="position:absolute; left:${xSuspects + colW.suspects + (colGap - 18)/2}px; top:${cy - 9}px;">
+              ${arrowRightSvg(18, '#0f5132')}
+            </div>
+
+            <div style="position:absolute; left:${xValue}px; top:${y}px; width:${wideW}px; height:${h}px;" class="pill-green rounded-[22px] flex items-center justify-center relative px-5">
+              ${r.valueDelta ? `<div class="absolute -top-2.5 left-4 px-4 py-0.5 rounded-full bg-gradient-to-b from-[#2ca400] to-[#1a7000] text-white text-[15px] font-bold shadow">${escapeHtml(r.valueDelta)}</div>` : ''}
+              <div style="font-size:${showTurnover ? 38 : 30}px;" class="font-extrabold text-[#0b5200] tracking-tight text-center leading-none pt-1">
+                ${escapeHtml(r.value)}
+              </div>
+            </div>
+          `;
+        }
+
+        // Standard Row
+        const isDash = !r.value || r.value.trim() === '—' || r.value.trim() === '-';
+        return `
+          <!-- Row ${escapeHtml(r.id)} -->
+          <div style="position:absolute; left:${xCat}px; top:${y}px; width:${colW.cat}px; height:${h}px;" class="pill-cat rounded-[20px] flex items-center px-4 gap-3">
+            <div style="width:${iconSize}px; height:${iconSize}px;" class="shrink-0 flex items-center justify-center">
+              ${renderIconHtml(r)}
+            </div>
+            <div style="font-size:${catFontSize}px; color:${escapeHtml(r.titleColor)};" class="font-bold leading-[1.12]">
+              ${formatMultiline(r.title)}
+            </div>
+          </div>
+
+          <div style="position:absolute; left:${xCat + colW.cat + (colGap - 18)/2}px; top:${cy - 9}px;">
+            ${arrowRightSvg(18, '#004aad')}
+          </div>
+
+          <div style="position:absolute; left:${xCases}px; top:${y}px; width:${colW.cases}px; height:${h}px;" class="pill-num rounded-[20px] flex flex-col items-center justify-center leading-none">
+            <div class="flex items-baseline gap-1 text-[#001d4a]">
+              <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.cases)}</span>
+              <span style="font-size:${Math.max(15, numFontSize - 9)}px;" class="font-semibold">ราย</span>
+            </div>
+            ${showDelta && r.casesDelta ? `<div style="font-size:${deltaFontSize}px;" class="font-bold text-[#004aad] mt-0.5">(${escapeHtml(r.casesDelta)})</div>` : ''}
+          </div>
+
+          <div style="position:absolute; left:${xCases + colW.cases + (colGap - 18)/2}px; top:${cy - 9}px;">
+            ${arrowRightSvg(18, '#004aad')}
+          </div>
+
+          <div style="position:absolute; left:${xSuspects}px; top:${y}px; width:${colW.suspects}px; height:${h}px;" class="pill-num rounded-[20px] flex flex-col items-center justify-center leading-none">
+            <div class="flex items-baseline gap-1 text-[#001d4a]">
+              <span style="font-size:${numFontSize}px;" class="font-extrabold">${escapeHtml(r.suspects)}</span>
+              <span style="font-size:${Math.max(15, numFontSize - 9)}px;" class="font-semibold">คน</span>
+            </div>
+            ${showDelta && r.suspectsDelta ? `<div style="font-size:${deltaFontSize}px;" class="font-bold text-[#004aad] mt-0.5">(${escapeHtml(r.suspectsDelta)})</div>` : ''}
+          </div>
+
+          <div style="position:absolute; left:${xSuspects + colW.suspects + (colGap - 18)/2}px; top:${cy - 9}px;">
+            ${arrowRightSvg(18, '#004aad')}
+          </div>
+
+          <div style="position:absolute; left:${xValue}px; top:${y}px; width:${colW.value}px; height:${h}px;" class="pill-val rounded-[20px] flex flex-col items-center justify-center leading-none px-2">
+            <div style="font-size:${valFontSize}px;" class="font-extrabold text-[#a80707] text-center">
+              ${escapeHtml(r.value || '—')}
+            </div>
+            ${!isDash && showDelta && r.valueDelta ? `<div style="font-size:${deltaFontSize}px;" class="font-bold text-[#003c96] mt-0.5">(${escapeHtml(r.valueDelta)})</div>` : ''}
+          </div>
+
+          ${showTurnover && r.turnover && r.turnover.trim() !== '' ? `
+            <div style="position:absolute; left:${xTurn}px; top:${y}px; width:${colW.turn}px; height:${h}px;" class="pill-turn rounded-[20px] flex items-center justify-center px-3">
+              <div style="font-size:${r.turnover.length > 13 ? 21 : 25}px;" class="font-extrabold text-[#0f172a] text-center leading-tight">
+                ${escapeHtml(r.turnover)}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      }).join('');
+
+      // Full 1600×900 Canvas Markup
+      canvas.innerHTML = `
+        <div class="bg-dot-pattern"></div>
+
+        <!-- Decorative Diagonal Accents (Bottom Left & Top Right) -->
+        <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:1;">
+          <!-- Bottom left diagonal navy/blue ribbon -->
+          <polygon points="0,900 0,680 185,900" fill="#0066dc"/>
+          <polygon points="0,900 0,745 130,900" fill="#003d99"/>
+          <polygon points="0,635 0,655 208,900 228,900" fill="#60a5fa" opacity="0.35"/>
+          <!-- Bottom right soft sweep -->
+          <path d="M1350,900 Q1480,820 1600,660 L1600,900 Z" fill="#93c5fd" opacity="0.28"/>
+          <path d="M1440,900 Q1530,850 1600,760 L1600,900 Z" fill="#3b82f6" opacity="0.22"/>
+          <!-- Top blue tech swoosh behind header -->
+          <path d="M0,0 L1600,0 L1600,122 L1450,122 Q1415,122 1390,145 Q1365,168 1320,168 L260,168 Q210,168 180,145 Q150,122 110,122 L0,122 Z" fill="url(#hdrGrad)"/>
+          <!-- Right side gold & bright blue ribbons -->
+          <polygon points="1480,122 1600,0 1600,62 1538,122" fill="#facc15"/>
+          <polygon points="1540,122 1600,62 1600,122" fill="#0082f3"/>
+          <!-- Left angled divider inside header -->
+          <polygon points="0,0 325,0 265,148 0,148" fill="#003c8f" opacity="0.65"/>
+          <line x1="325" y1="0" x2="265" y2="148" stroke="#60a5fa" stroke-width="3" opacity="0.6"/>
+          <defs>
+            <linearGradient id="hdrGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#002b66"/>
+              <stop offset="50%" stop-color="#003f8c"/>
+              <stop offset="100%" stop-color="#0063d1"/>
+            </linearGradient>
+          </defs>
+          <!-- White curved border under header -->
+          <path d="M0,122 L110,122 Q150,122 180,145 Q210,168 260,168 L1320,168 Q1365,168 1390,145 Q1415,122 1450,122 L1600,122" fill="none" stroke="#dbeafe" stroke-width="6" opacity="0.5"/>
+        </svg>
+
+        <!-- Logo Top Left -->
+        <div style="position:absolute; left:68px; top:10px; width:132px; height:146px; z-index:10;" class="flex items-center justify-center">
+          ${logoInner}
+        </div>
+
+        <!-- Main Title -->
+        <div style="position:absolute; left:240px; top:18px; width:1240px; z-index:10;" class="text-center">
+          <div class="text-[52px] font-extrabold tracking-tight leading-tight drop-shadow-[0_3px_8px_rgba(0,0,0,0.35)]">
+            <span class="text-white">${escapeHtml(state.titlePrefix)}</span>
+            <span class="text-[#ffd43b] ml-2">${escapeHtml(state.titleHighlight)}</span>
+          </div>
+        </div>
+
+        <!-- Date Range Pill -->
+        <div style="position:absolute; left:50%; top:96px; transform:translateX(-50%); z-index:11;" class="date-pill rounded-full px-12 py-2.5 flex items-center justify-center">
+          <span class="text-[31px] font-bold text-[#ffd43b] tracking-wide whitespace-nowrap">${escapeHtml(state.dateRange)}</span>
+        </div>
+
+        <!-- Connector Lines SVG -->
+        <svg viewBox="0 0 1600 900" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:4;">
+          ${connectorPaths}
+        </svg>
+
+        <!-- Left Hero Total Card -->
+        <div style="position:absolute; left:${leftCardX}px; top:${totalCardY}px; width:${leftCardW}px; height:${totalCardH}px; z-index:6;" class="total-hero-card rounded-[28px] flex flex-col items-center justify-center px-4 py-6 text-center">
+          <!-- White Handcuffs Icon -->
+          <div class="w-[108px] h-[88px] mb-2">
+            <svg viewBox="0 0 110 86" class="w-full h-full drop-shadow-md">
+              <circle cx="32" cy="54" r="21" fill="none" stroke="#ffffff" stroke-width="8"/>
+              <circle cx="78" cy="54" r="21" fill="none" stroke="#ffffff" stroke-width="8"/>
+              <path d="M40 35l7-14h16l7 14" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="55" cy="18" r="5" fill="#ffffff"/>
+              <path d="M32 28v5M78 28v5" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="text-[34px] font-bold text-white leading-tight drop-shadow">${escapeHtml(state.totalCard.label)}</div>
+          <div class="flex items-baseline justify-center gap-2 mt-1">
+            <span class="${total.cases.length > 5 ? 'text-[62px]' : 'text-[84px]'} font-extrabold text-[#ffd43b] leading-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)]">${escapeHtml(total.cases)}</span>
+            <span class="text-[34px] font-bold text-[#ffd43b]">${escapeHtml(state.totalCard.unit)}</span>
+          </div>
+          ${showDelta && total.delta ? `
+            <div class="mt-4 w-[90%] py-2 rounded-full bg-white text-[#003578] text-[34px] font-extrabold shadow-inner leading-none">
+              (${escapeHtml(total.delta)})
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Column Headers -->
+        <div style="position:absolute; left:${xCat}px; top:166px; width:${colW.cat}px; height:76px; z-index:6;" class="col-hdr-navy rounded-[28px] flex items-center px-5 gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-sky-400/20 border border-sky-300/40 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 24 24" class="w-8 h-8" fill="none">
+              <path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#bae6fd" stroke-width="2.4" stroke-linecap="round"/>
+              <rect x="5" y="11" width="14" height="10" rx="2.5" fill="#38bdf8"/>
+              <circle cx="12" cy="16" r="1.8" fill="#002b5c"/>
+            </svg>
+          </div>
+          <div class="text-[24px] font-bold text-white leading-[1.12]">${formatMultiline(state.colHeaderCat)}</div>
+        </div>
+
+        <div style="position:absolute; left:${xCases}px; top:166px; width:${colW.cases}px; height:76px; z-index:6;" class="col-hdr-blue rounded-[28px] flex items-center justify-center px-3">
+          <div class="text-[27px] font-bold text-white text-center leading-tight">${formatMultiline(state.colHeaderCases)}</div>
+        </div>
+
+        <div style="position:absolute; left:${xSuspects}px; top:166px; width:${colW.suspects}px; height:76px; z-index:6;" class="col-hdr-midblue rounded-[28px] flex items-center justify-center px-3">
+          <div class="text-[23px] font-bold text-white text-center leading-[1.12]">${formatMultiline(state.colHeaderSuspects)}</div>
+        </div>
+
+        <div style="position:absolute; left:${xValue}px; top:166px; width:${colW.value}px; height:76px; z-index:6;" class="col-hdr-red rounded-[28px] flex items-center justify-center px-3">
+          <div class="text-[22px] font-bold text-white text-center leading-[1.12]">${formatMultiline(state.colHeaderValue)}</div>
+        </div>
+
+        ${showTurnover ? `
+          <div style="position:absolute; left:${xTurn}px; top:166px; width:${colW.turn}px; height:76px; z-index:6;" class="col-hdr-gold rounded-[28px] flex items-center justify-center px-3">
+            <div class="text-[21px] font-bold text-[#0f172a] text-center leading-[1.12]">${formatMultiline(state.colHeaderTurnover)}</div>
+          </div>
+        ` : ''}
+
+        <!-- Data Rows Layer -->
+        <div style="position:relative; z-index:6;">
+          ${rowsHtml}
+        </div>
+      `;
+
+      updateScale();
+      saveState();
+    }
+
+    // Scale 1600×900 stage cleanly to container width
+    function updateScale() {
+      const wrapper = document.getElementById('preview-stage-wrapper');
+      const canvas = document.getElementById('infographic-canvas');
+      if (!wrapper || !canvas) return;
+      const w = wrapper.clientWidth;
+      if (!w) return;
+      const scale = w / 1600;
+      canvas.style.transform = `scale(${scale})`;
+      wrapper.style.height = `${Math.round(900 * scale)}px`;
+    }
+
+    // Sync Quick Toggles
+    function syncQuickToggles() {
+      const d = document.getElementById('quick-toggle-delta');
+      const t = document.getElementById('quick-toggle-turnover');
+      if (d) d.checked = !!state.showDelta;
+      if (t) t.checked = !!state.showTurnover;
+    }
+
+    // Render Editor Panel based on activeTab
+    function renderEditor() {
+      const body = document.getElementById('editor-body');
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.classList.toggle('active', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+      });
+
+      if (activeTab === 'rows') {
+        renderRowsTab(body);
+      } else if (activeTab === 'header') {
+        renderHeaderTab(body);
+      } else if (activeTab === 'total') {
+        renderTotalTab(body);
+      } else if (activeTab === 'data') {
+        renderDataTab(body);
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRowsTab(container) {
+      const listHtml = state.rows.map((r, idx) => {
+        const isExpanded = expandedRowId === r.id;
+        const isCashback = r.rowType === 'cashback';
+        const iconOptions = Object.entries(BUILTIN_ICONS).map(([key, item]) =>
+          `<option value="${key}" ${r.icon === key ? 'selected' : ''}>${item.label}</option>`
+        ).join('');
+
+        return `
+          <div class="rounded-xl border ${isExpanded ? 'border-[#003578] shadow-sm bg-blue-50/20' : 'border-slate-200 bg-white'} overflow-hidden transition">
+            <div class="px-3 py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none hover:bg-slate-50" data-toggle-row="${r.id}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg ${isCashback ? 'bg-lime-100' : 'bg-slate-100'} p-1 shrink-0 flex items-center justify-center">
+                  ${renderIconHtml(r)}
+                </div>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800 truncate">${escapeHtml(r.title.replace(/\n/g, ' '))}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(r.cases)} ราย • ${escapeHtml(r.suspects)} คน • ${escapeHtml(r.value || '—')}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button class="p-1 rounded hover:bg-slate-200 text-slate-500 disabled:opacity-30" title="เลื่อนขึ้น" data-move-up="${r.id}" ${idx === 0 ? 'disabled' : ''}>
+                  <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
+                </button>
+                <button class="p-1 rounded hover:bg-slate-200 text-slate-500 disabled:opacity-30" title="เลื่อนลง" data-move-down="${r.id}" ${idx === state.rows.length - 1 ? 'disabled' : ''}>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                </button>
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'edit-3'}" class="w-4 h-4 text-[#003578] ml-1"></i>
+              </div>
+            </div>
+
+            ${isExpanded ? `
+              <div class="px-3 pb-3 pt-1 border-t border-slate-200/80 bg-white space-y-2.5 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อหมวดหมู่ (ขึ้นบรรทัดใหม่ได้)</label>
+                  <textarea rows="2" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" data-row-field="title" data-row-id="${r.id}">${escapeHtml(r.title)}</textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">รูปแบบแถว</label>
+                    <select class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" data-row-field="rowType" data-row-id="${r.id}">
+                      <option value="standard" ${r.rowType === 'standard' ? 'selected' : ''}>ปกติ (ฟ้า/ชมพู)</option>
+                      <option value="cashback" ${r.rowType === 'cashback' ? 'selected' : ''}>แถวพิเศษสีเขียว (Cash Back)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">สีข้อความชื่อหมวด</label>
+                    <div class="flex items-center gap-1.5">
+                      <input type="color" class="w-9 h-8 rounded border border-slate-300 cursor-pointer" value="${escapeHtml(r.titleColor)}" data-row-field="titleColor" data-row-id="${r.id}" />
+                      <button class="text-[11px] px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-100" data-set-color="${r.id}" data-color="#0f172a">ดำ</button>
+                      <button class="text-[11px] px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-100 text-[#0056b3] font-semibold" data-set-color="${r.id}" data-color="#0056b3">น้ำเงิน</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ไอคอนมาตรฐาน</label>
+                    <select class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white" data-row-field="icon" data-row-id="${r.id}">
+                      ${iconOptions}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">หรืออัปโหลดรูปไอคอน</label>
+                    <div class="flex gap-1">
+                      <button class="flex-1 px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium inline-flex items-center justify-center gap-1" data-upload-icon="${r.id}">
+                        <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                        <span>อัปโหลด</span>
+                      </button>
+                      ${r.customIcon ? `<button class="px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600" title="ล้างรูป" data-clear-icon="${r.id}"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">จำนวนราย</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.cases)}" data-row-field="cases" data-row-id="${r.id}" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดเพิ่มราย (+...)</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.casesDelta)}" data-row-field="casesDelta" data-row-id="${r.id}" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ผู้ต้องหา (คน)</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.suspects)}" data-row-field="suspects" data-row-id="${r.id}" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดเพิ่มผู้ต้องหา (+...)</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.suspectsDelta)}" data-row-field="suspectsDelta" data-row-id="${r.id}" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${isCashback ? 'ยอดเงินคืนรวม' : 'มูลค่าของกลาง (บาท)'}</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.value)}" data-row-field="value" data-row-id="${r.id}" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">${isCashback ? 'ป้ายกำกับด้านบน' : 'ยอดเพิ่มของกลาง (+...)'}</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(r.valueDelta)}" data-row-field="valueDelta" data-row-id="${r.id}" />
+                  </div>
+                </div>
+
+                ${!isCashback ? `
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">เงินหมุนเวียนต่อปี (เว้นว่างได้)</label>
+                    <input type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" placeholder="เช่น 5,582,000,000 หรือ 5,350,000 ต่อเดือน" value="${escapeHtml(r.turnover)}" data-row-field="turnover" data-row-id="${r.id}" />
+                  </div>
+                ` : ''}
+
+                <div class="pt-1 flex items-center justify-between gap-2 border-t border-slate-100">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                    <input type="checkbox" class="rounded text-[#003578]" ${r.includeInTotal ? 'checked' : ''} data-row-check="includeInTotal" data-row-id="${r.id}" />
+                    <span>นับรวมเมื่อคำนวณอัตโนมัติ</span>
+                  </label>
+                  <button class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-medium" data-delete-row="${r.id}">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>ลบแถวนี้</span>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider">รายการหมวดหมู่ (${state.rows.length})</h2>
+          <button id="btn-add-row" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#003578] hover:bg-[#004aad] text-white text-xs font-semibold transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>เพิ่มแถว</span>
+          </button>
+        </div>
+        <div class="space-y-2">${listHtml}</div>
+      `;
+
+      // Bind row tab listeners
+      document.getElementById('btn-add-row')?.addEventListener('click', () => {
+        const newId = 'r_' + Date.now();
+        state.rows.splice(Math.max(0, state.rows.length - 1), 0, {
+          id: newId,
+          title: 'คดีหมวดใหม่',
+          icon: 'shield',
+          customIcon: null,
+          cases: '0',
+          casesDelta: '+0',
+          suspects: '0',
+          suspectsDelta: '+0',
+          value: '0',
+          valueDelta: '+0',
+          turnover: '',
+          rowType: 'standard',
+          titleColor: '#0f172a',
+          includeInTotal: true
+        });
+        expandedRowId = newId;
+        renderCanvas();
+        renderEditor();
+        showToast('เพิ่มหมวดหมู่ใหม่แล้ว');
+      });
+
+      container.querySelectorAll('[data-toggle-row]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          const id = el.dataset.toggleRow;
+          expandedRowId = expandedRowId === id ? null : id;
+          renderEditor();
+        });
+      });
+
+      container.querySelectorAll('[data-move-up]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.rows.findIndex(r => r.id === btn.dataset.moveUp);
+          if (idx > 0) {
+            [state.rows[idx - 1], state.rows[idx]] = [state.rows[idx], state.rows[idx - 1]];
+            renderCanvas();
+            renderEditor();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-move-down]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.rows.findIndex(r => r.id === btn.dataset.moveDown);
+          if (idx >= 0 && idx < state.rows.length - 1) {
+            [state.rows[idx + 1], state.rows[idx]] = [state.rows[idx], state.rows[idx + 1]];
+            renderCanvas();
+            renderEditor();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-row-field]').forEach(input => {
+        const handler = () => {
+          const row = state.rows.find(r => r.id === input.dataset.rowId);
+          if (!row) return;
+          row[input.dataset.rowField] = input.value;
+          renderCanvas();
+          if (input.tagName === 'SELECT') renderEditor();
+        };
+        input.addEventListener('input', handler);
+        input.addEventListener('change', handler);
+      });
+
+      container.querySelectorAll('[data-row-check]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const row = state.rows.find(r => r.id === chk.dataset.rowId);
+          if (!row) return;
+          row[chk.dataset.rowCheck] = chk.checked;
+          renderCanvas();
+        });
+      });
+
+      container.querySelectorAll('[data-set-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = state.rows.find(r => r.id === btn.dataset.setColor);
+          if (!row) return;
+          row.titleColor = btn.dataset.color;
+          renderCanvas();
+          renderEditor();
+        });
+      });
+
+      container.querySelectorAll('[data-upload-icon]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeIconUploadRowId = btn.dataset.uploadIcon;
+          document.getElementById('upload-row-icon-input').click();
+        });
+      });
+
+      container.querySelectorAll('[data-clear-icon]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const row = state.rows.find(r => r.id === btn.dataset.clearIcon);
+          if (!row) return;
+          row.customIcon = null;
+          renderCanvas();
+          renderEditor();
+        });
+      });
+
+      container.querySelectorAll('[data-delete-row]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.rows.length <= 1) {
+            showToast('ต้องมีอย่างน้อย 1 แถว', 'error');
+            return;
+          }
+          const row = state.rows.find(r => r.id === btn.dataset.deleteRow);
+          openConfirm('ลบหมวดหมู่', `ต้องการลบ "${row?.title?.replace(/\n/g, ' ')}" หรือไม่?`, () => {
+            state.rows = state.rows.filter(r => r.id !== btn.dataset.deleteRow);
+            if (expandedRowId === btn.dataset.deleteRow) expandedRowId = null;
+            renderCanvas();
+            renderEditor();
+            showToast('ลบแถวเรียบร้อย');
+          });
+        });
+      });
+    }
+
+    function renderHeaderTab(container) {
+      container.innerHTML = `
+        <div class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="shield" class="w-4 h-4 text-[#003578]"></i>
+              ตราโลโก้หน่วยงาน (มุมซ้ายบน)
+            </h3>
+            <div class="flex items-center gap-3">
+              <div class="w-16 h-16 rounded-xl bg-[#002654] p-1.5 flex items-center justify-center shrink-0">
+                ${state.logoDataUrl ? `<img src="${state.logoDataUrl}" class="w-full h-full object-contain"/>` : DEFAULT_LOGO_SVG}
+              </div>
+              <div class="flex-1 space-y-1.5">
+                <button id="btn-upload-logo" class="w-full px-3 py-2 rounded-lg bg-[#003578] hover:bg-[#004aad] text-white font-semibold inline-flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>อัปโหลดโลโก้ (PNG/JPG)</span>
+                </button>
+                ${state.logoDataUrl ? `
+                  <button id="btn-reset-logo" class="w-full px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium transition">กลับไปใช้โลโก้เริ่มต้น</button>
+                ` : '<p class="text-[11px] text-slate-500">แนะนำ PNG พื้นหลังโปร่งใส</p>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ข้อความหัวเรื่อง (สีขาว)</label>
+              <input type="text" id="inp-title-prefix" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="${escapeHtml(state.titlePrefix)}" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ข้อความเน้น (สีทอง)</label>
+              <input type="text" id="inp-title-highlight" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="${escapeHtml(state.titleHighlight)}" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ช่วงวันที่ (ป้ายด้านล่างหัวเรื่อง)</label>
+              <input type="text" id="inp-date-range" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="${escapeHtml(state.dateRange)}" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 space-y-2.5">
+            <h3 class="font-bold text-slate-800">ชื่อหัวคอลัมน์</h3>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">คอลัมน์ที่ 1 (หมวดหมู่)</label>
+              <textarea rows="2" id="inp-col-cat" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${escapeHtml(state.colHeaderCat)}</textarea>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">คอลัมน์ที่ 2</label>
+                <input type="text" id="inp-col-cases" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" value="${escapeHtml(state.colHeaderCases)}" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">คอลัมน์ที่ 3</label>
+                <textarea rows="2" id="inp-col-suspects" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${escapeHtml(state.colHeaderSuspects)}</textarea>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">คอลัมน์ที่ 4 (สีแดง)</label>
+                <textarea rows="2" id="inp-col-value" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${escapeHtml(state.colHeaderValue)}</textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">คอลัมน์ที่ 5 (สีทอง)</label>
+                <textarea rows="2" id="inp-col-turn" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">${escapeHtml(state.colHeaderTurnover)}</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 space-y-2">
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <span class="font-medium text-slate-700">แสดงตัวเลขยอดเพิ่ม (+...)</span>
+              <input type="checkbox" id="chk-show-delta" class="w-4 h-4 rounded text-[#003578]" ${state.showDelta ? 'checked' : ''} />
+            </label>
+            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+              <span class="font-medium text-slate-700">แสดงคอลัมน์เงินหมุนเวียนต่อปี</span>
+              <input type="checkbox" id="chk-show-turn" class="w-4 h-4 rounded text-[#003578]" ${state.showTurnover ? 'checked' : ''} />
+            </label>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-upload-logo')?.addEventListener('click', () => {
+        document.getElementById('upload-logo-input').click();
+      });
+      document.getElementById('btn-reset-logo')?.addEventListener('click', () => {
+        state.logoDataUrl = null;
+        renderCanvas();
+        renderEditor();
+        showToast('รีเซ็ตโลโก้กลับเป็นค่าเริ่มต้นแล้ว');
+      });
+
+      const mapInputs = [
+        ['inp-title-prefix', 'titlePrefix'],
+        ['inp-title-highlight', 'titleHighlight'],
+        ['inp-date-range', 'dateRange'],
+        ['inp-col-cat', 'colHeaderCat'],
+        ['inp-col-cases', 'colHeaderCases'],
+        ['inp-col-suspects', 'colHeaderSuspects'],
+        ['inp-col-value', 'colHeaderValue'],
+        ['inp-col-turn', 'colHeaderTurnover']
+      ];
+      mapInputs.forEach(([id, key]) => {
+        document.getElementById(id)?.addEventListener('input', (e) => {
+          state[key] = e.target.value;
+          renderCanvas();
+        });
+      });
+
+      document.getElementById('chk-show-delta')?.addEventListener('change', (e) => {
+        state.showDelta = e.target.checked;
+        syncQuickToggles();
+        renderCanvas();
+      });
+      document.getElementById('chk-show-turn')?.addEventListener('change', (e) => {
+        state.showTurnover = e.target.checked;
+        syncQuickToggles();
+        renderCanvas();
+      });
+    }
+
+    function renderTotalTab(container) {
+      const total = getDisplayTotal();
+      container.innerHTML = `
+        <div class="space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-gradient-to-br from-[#0056c8] to-[#002b66] text-white text-center shadow">
+            <div class="text-xs opacity-85">${escapeHtml(state.totalCard.label)}</div>
+            <div class="text-3xl font-extrabold text-[#ffd43b] mt-0.5">${escapeHtml(total.cases)} <span class="text-base">${escapeHtml(state.totalCard.unit)}</span></div>
+            <div class="inline-block mt-1.5 px-3 py-0.5 rounded-full bg-white text-[#003578] font-bold text-xs">(${escapeHtml(total.delta)})</div>
+          </div>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="chk-auto-calc" class="w-4 h-4 mt-0.5 rounded text-[#003578]" ${state.totalCard.autoCalc ? 'checked' : ''} />
+            <div>
+              <div class="font-bold text-slate-800">คำนวณยอดรวมอัตโนมัติจากแถว</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">หากปิดไว้ จะใช้ตัวเลขที่กรอกเอง (เหมาะสำหรับกรณีมีคดีซ้ำซ้อนระหว่างหมวดหมู่)</div>
+            </div>
+          </label>
+
+          <div class="space-y-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">ข้อความหัวการ์ด</label>
+              <input type="text" id="inp-total-label" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="${escapeHtml(state.totalCard.label)}" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">หน่วยนับ</label>
+              <input type="text" id="inp-total-unit" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" value="${escapeHtml(state.totalCard.unit)}" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 ${state.totalCard.autoCalc ? 'opacity-50 pointer-events-none' : ''}">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดรวม (กรอกเอง)</label>
+                <input type="text" id="inp-total-cases" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" value="${escapeHtml(state.totalCard.manualCases)}" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดเพิ่มรวม (+...)</label>
+                <input type="text" id="inp-total-delta" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold" value="${escapeHtml(state.totalCard.manualDelta)}" />
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('chk-auto-calc')?.addEventListener('change', (e) => {
+        state.totalCard.autoCalc = e.target.checked;
+        renderCanvas();
+        renderEditor();
+      });
+      document.getElementById('inp-total-label')?.addEventListener('input', (e) => {
+        state.totalCard.label = e.target.value;
+        renderCanvas();
+      });
+      document.getElementById('inp-total-unit')?.addEventListener('input', (e) => {
+        state.totalCard.unit = e.target.value;
+        renderCanvas();
+      });
+      document.getElementById('inp-total-cases')?.addEventListener('input', (e) => {
+        state.totalCard.manualCases = e.target.value;
+        renderCanvas();
+      });
+      document.getElementById('inp-total-delta')?.addEventListener('input', (e) => {
+        state.totalCard.manualDelta = e.target.value;
+        renderCanvas();
+      });
+    }
+
+    function renderDataTab(container) {
+      container.innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-sky-50/80 border border-sky-200 space-y-2">
+            <h3 class="font-bold text-sky-900 flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-4 h-4 text-sky-600"></i>
+              ซิงค์ข้อมูลจาก Google Sheets
+            </h3>
+            <p class="text-[11px] text-sky-800/80">ดึงตัวเลขสรุปรวมตามช่วงวันที่จาก Apps Script ใน 1 คลิก</p>
+            <button id="tab-open-sheet-sync" class="w-full px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>เปิดหน้าซิงค์ Google Sheets</span>
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+            <h3 class="font-bold text-emerald-900 flex items-center gap-1.5">
+              <i data-lucide="scan-line" class="w-4 h-4 text-emerald-600"></i>
+              นำเข้าข้อมูลจากภาพ Dashboard
+            </h3>
+            <p class="text-[11px] text-emerald-800/80">อัปโหลดภาพยอดสะสม + รายวัน เพื่ออ่านด้วย Gemini Vision หรือวาง JSON จากแชต</p>
+            <button id="tab-open-img-import" class="w-full px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+              <i data-lucide="image-up" class="w-4 h-4"></i>
+              <span>เปิดหน้านำเข้าจากภาพ</span>
+            </button>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2">
+            <h3 class="font-bold text-[#002654]">ส่งออกภาพ / สไลด์ 16:9</h3>
+            <p class="text-[11px] text-slate-600">รองรับความละเอียดคมชัดสูง พร้อมใช้ในงานประชุมและโซเชียลมีเดีย</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="tab-export-png" class="px-3 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#002654] font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+                <i data-lucide="image" class="w-4 h-4"></i>
+                <span>ดาวน์โหลด PNG</span>
+              </button>
+              <button id="tab-export-pdf" class="px-3 py-2.5 rounded-xl bg-[#003578] hover:bg-[#004aad] text-white font-bold inline-flex items-center justify-center gap-1.5 transition shadow-sm">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+                <span>ดาวน์โหลด PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-bold text-slate-800">สำรอง / นำเข้าข้อมูล (JSON)</h3>
+            <p class="text-[11px] text-slate-600">บันทึกไฟล์เก็บไว้ตามรอบรายงาน เพื่อเปิดแก้ไขย้อนหลังได้ตลอด</p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="btn-export-json" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>บันทึก JSON</span>
+              </button>
+              <button id="btn-import-json" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <span>นำเข้า JSON</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-red-50/70 border border-red-200 space-y-2">
+            <h3 class="font-bold text-red-700">คืนค่าเริ่มต้น</h3>
+            <p class="text-[11px] text-red-600/80">ล้างข้อมูลที่แก้ไขทั้งหมดแล้วกลับไปเป็นตัวเลขตัวอย่างต้นฉบับ</p>
+            <button id="btn-reset-all" class="w-full px-3 py-2 rounded-lg bg-white hover:bg-red-100 border border-red-300 text-red-700 font-semibold inline-flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>รีเซ็ตเป็นข้อมูลต้นฉบับ</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('tab-open-sheet-sync')?.addEventListener('click', openSheetSyncModal);
+      document.getElementById('tab-open-img-import')?.addEventListener('click', openImgImportModal);
+      document.getElementById('tab-export-png')?.addEventListener('click', exportPng);
+      document.getElementById('tab-export-pdf')?.addEventListener('click', exportPdf);
+      document.getElementById('btn-export-json')?.addEventListener('click', exportJson);
+      document.getElementById('btn-import-json')?.addEventListener('click', () => {
+        document.getElementById('import-json-input').click();
+      });
+      document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+        openConfirm('รีเซ็ตข้อมูลทั้งหมด', 'ต้องการล้างการแก้ไขทั้งหมดและกลับไปใช้ข้อมูลต้นฉบับหรือไม่?', () => {
+          state = createDefaultState();
+          expandedRowId = 'r1';
+          syncQuickToggles();
+          renderCanvas();
+          renderEditor();
+          showToast('รีเซ็ตข้อมูลกลับเป็นต้นฉบับแล้ว');
+        });
+      });
+    }
+
+    // Export Helper (captures unscaled 1600×900 clone off-screen for razor-sharp output)
+    async function captureInfographicCanvas(scaleFactor = 1.2) {
+      await document.fonts.ready;
+      const src = document.getElementById('infographic-canvas');
+      const clone = src.cloneNode(true);
+      clone.style.transform = 'none';
+      clone.style.position = 'fixed';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.width = '1600px';
+      clone.style.height = '900px';
+      clone.style.zIndex = '-1';
+      document.body.appendChild(clone);
+
+      try {
+        const rendered = await html2canvas(clone, {
+          width: 1600,
+          height: 900,
+          scale: scaleFactor,
+          useCORS: true,
+          backgroundColor: '#ebf4ff',
+          logging: false
+        });
+        return rendered;
+      } finally {
+        clone.remove();
+      }
+    }
+
+    async function exportPng() {
+      const loading = document.getElementById('export-loading');
+      document.getElementById('export-loading-title').textContent = 'กำลังสร้างไฟล์ PNG 16:9 (1920×1080)...';
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+      try {
+        const canvas = await captureInfographicCanvas(1.2); // 1600*1.2 = 1920, 900*1.2 = 1080
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        link.download = `สรุปผลการปฏิบัติงาน_บช.สอท._${new Date().toISOString().slice(0,10)}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        showToast('ดาวน์โหลดภาพ PNG เรียบร้อยแล้ว');
+      } catch (e) {
+        console.error(e);
+        showToast('ไม่สามารถสร้างไฟล์ PNG ได้ โปรดลองอีกครั้ง', 'error');
+      } finally {
+        loading.classList.add('hidden');
+        loading.classList.remove('flex');
+      }
+    }
+
+    async function exportPdf() {
+      const loading = document.getElementById('export-loading');
+      document.getElementById('export-loading-title').textContent = 'กำลังสร้างไฟล์ PDF สไลด์ 16:9...';
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+      try {
+        const canvas = await captureInfographicCanvas(1.2);
+        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'landscape', unit: 'px', format: [1600, 900] });
+        pdf.addImage(imgData, 'JPEG', 0, 0, 1600, 900);
+        pdf.save(`สรุปผลการปฏิบัติงาน_บช.สอท._${new Date().toISOString().slice(0,10)}.pdf`);
+        showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว');
+      } catch (e) {
+        console.error(e);
+        showToast('ไม่สามารถสร้างไฟล์ PDF ได้ โปรดลองอีกครั้ง', 'error');
+      } finally {
+        loading.classList.add('hidden');
+        loading.classList.remove('flex');
+      }
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `ccib_report_${new Date().toISOString().slice(0,10)}.json`;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('บันทึกไฟล์ข้อมูล JSON เรียบร้อย');
+    }
+
+    // Read uploaded image as data URL
+    function handleImageUpload(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => callback(e.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    // Open Fullscreen preview
+    function openFullscreen() {
+      const modal = document.getElementById('fullscreen-modal');
+      const stage = document.getElementById('fullscreen-stage');
+      stage.innerHTML = '';
+      const clone = document.getElementById('infographic-canvas').cloneNode(true);
+      clone.id = 'fullscreen-canvas-clone';
+      clone.style.transformOrigin = 'top left';
+      stage.appendChild(clone);
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const scale = stage.clientWidth / 1600;
+      clone.style.transform = `scale(${scale})`;
+      stage.style.height = `${Math.round(900 * scale)}px`;
+    }
+
+    function closeFullscreen() {
+      const modal = document.getElementById('fullscreen-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // === Google Sheets Sync (via Apps Script Web App) ===
+    const SHEET_URL_STORAGE = 'ccib_sheet_script_url_v1';
+
+    function formatThaiDateShort(isoStr) {
+      if (!isoStr) return '';
+      const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return isoStr;
+      const beShort = String((y + 543) % 100).padStart(2, '0');
+      return `${d} ${months[m - 1]} ${beShort}`;
+    }
+
+    function openSheetSyncModal() {
+      const modal = document.getElementById('sheet-sync-modal');
+      const urlInp = document.getElementById('inp-sheet-script-url');
+      try {
+        urlInp.value = localStorage.getItem(SHEET_URL_STORAGE) || '';
+      } catch {}
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (!document.getElementById('inp-sync-end').value) {
+        document.getElementById('inp-sync-end').value = todayIso;
+      }
+      if (!document.getElementById('inp-sync-delta-start').value) {
+        document.getElementById('inp-sync-delta-start').value = todayIso;
+      }
+      if (!document.getElementById('inp-sync-delta-end').value) {
+        document.getElementById('inp-sync-delta-end').value = todayIso;
+      }
+      const statusBox = document.getElementById('sheet-sync-status');
+      statusBox.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeSheetSyncModal() {
+      const modal = document.getElementById('sheet-sync-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function runSheetSync() {
+      const rawUrl = (document.getElementById('inp-sheet-script-url').value || '').replace(/\s+/g, '');
+      const statusBox = document.getElementById('sheet-sync-status');
+      if (!rawUrl || !rawUrl.startsWith('https://')) {
+        statusBox.className = 'rounded-xl p-2.5 text-[11px] font-medium bg-red-50 text-red-700 border border-red-200';
+        statusBox.textContent = 'กรุณาวางลิงก์ Google Apps Script Web App ที่ขึ้นต้นด้วย https://script.google.com/.../exec';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+      try {
+        localStorage.setItem(SHEET_URL_STORAGE, rawUrl);
+      } catch {}
+
+      const start = document.getElementById('inp-sync-start').value;
+      const end = document.getElementById('inp-sync-end').value;
+      const deltaStart = document.getElementById('inp-sync-delta-start').value;
+      const deltaEnd = document.getElementById('inp-sync-delta-end').value;
+      const mergePrk = document.getElementById('chk-sync-merge-prk').checked;
+
+      const sep = rawUrl.includes('?') ? '&' : '?';
+      const queryUrl = `${rawUrl}${sep}start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&deltaStart=${encodeURIComponent(deltaStart)}&deltaEnd=${encodeURIComponent(deltaEnd)}&mergePrk=${mergePrk ? '1' : '0'}&_t=${Date.now()}`;
+
+      const btn = document.getElementById('btn-run-sheet-sync');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      statusBox.className = 'rounded-xl p-2.5 text-[11px] font-medium bg-sky-50 text-sky-800 border border-sky-200';
+      statusBox.textContent = 'กำลังดึงตัวเลขสรุปจาก Google Sheets...';
+      statusBox.classList.remove('hidden');
+
+      try {
+        const resp = await fetch(queryUrl, { method: 'GET', redirect: 'follow' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rawText = await resp.text();
+        if (rawText.trim().startsWith('<')) {
+          throw new Error('Apps Script ตอบกลับเป็นหน้า HTML/Login (โปรดเช็กสิทธิ์ Anyone และเวอร์ชันที่ Deploy)');
+        }
+        const data = JSON.parse(rawText);
+        if (data.error) throw new Error(data.error);
+
+        // Keep mergePrk consistent with checkbox
+        const mergeCheckboxImg = document.getElementById('chk-merge-prk');
+        if (mergeCheckboxImg) mergeCheckboxImg.checked = mergePrk;
+
+        if (!data.dateRange && start && end) {
+          data.dateRange = `ข้อมูลระหว่างวันที่ ${formatThaiDateShort(start)} – ${formatThaiDateShort(end)}`;
+        }
+        applyImportedPayload(data);
+
+        statusBox.className = 'rounded-xl p-2.5 text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200';
+        statusBox.textContent = `ซิงค์สำเร็จ! อัปเดตข้อมูลล่าสุด (${data.dateRange || ''}) เรียบร้อยแล้ว`;
+        showToast('ซิงค์ข้อมูลจาก Google Sheets สำเร็จ!');
+      } catch (e) {
+        console.error(e);
+        statusBox.className = 'rounded-xl p-2.5 text-[11px] font-medium bg-red-50 text-red-700 border border-red-200';
+        statusBox.textContent = `ดึงข้อมูลไม่สำเร็จ (${e && e.message ? e.message : 'เชื่อมต่อไม่ได้'}) ตรวจสอบลิงก์ /exec หรือลองคัดลอก JSON จากแท็บใหม่มาวาง`;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    }
+
+    // === Image Import / AI Extraction Logic ===
+    const GEMINI_KEY_STORAGE = 'ccib_gemini_api_key_v1';
+    let cumImgDataUrl = null;
+    let dailyImgDataUrl = null;
+
+    function openImgImportModal() {
+      const modal = document.getElementById('img-import-modal');
+      const keyInput = document.getElementById('inp-gemini-key');
+      try {
+        keyInput.value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+      } catch {}
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeImgImportModal() {
+      const modal = document.getElementById('img-import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderImportPreview(boxId, clearBtnId, dataUrl, placeholderHtml) {
+      const box = document.getElementById(boxId);
+      const clearBtn = document.getElementById(clearBtnId);
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-contain bg-slate-900/5" alt="Dashboard Preview" />`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        box.innerHTML = placeholderHtml;
+        clearBtn.classList.add('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function applyImportedPayload(payload) {
+      if (!payload || typeof payload !== 'object') return false;
+      // Full state JSON format
+      if (Array.isArray(payload.rows)) {
+        state = Object.assign(createDefaultState(), payload);
+        expandedRowId = state.rows[0]?.id || null;
+        syncQuickToggles();
+        renderCanvas();
+        renderEditor();
+        return true;
+      }
+      // Simplified summary JSON format (from AI Vision or Chat)
+      if (payload.dateRange) state.dateRange = String(payload.dateRange);
+      if (payload.totalCases !== undefined) {
+        state.totalCard.autoCalc = false;
+        state.totalCard.manualCases = String(payload.totalCases);
+      }
+      if (payload.totalDelta !== undefined) {
+        const d = String(payload.totalDelta).trim();
+        state.totalCard.manualDelta = d && !d.startsWith('+') && !d.startsWith('-') ? '+' + d : d;
+      }
+
+      const mergePrk = document.getElementById('chk-merge-prk')?.checked ?? true;
+      if (payload.categories && typeof payload.categories === 'object') {
+        const c = payload.categories;
+        const setRowByTitleMatch = (regex, data) => {
+          if (!data) return;
+          const row = state.rows.find(r => regex.test(r.title));
+          if (!row) return;
+          if (data.cases !== undefined) row.cases = String(data.cases);
+          if (data.casesDelta !== undefined) {
+            const cd = String(data.casesDelta).trim();
+            row.casesDelta = cd && !cd.startsWith('+') && !cd.startsWith('-') ? '+' + cd : cd;
+          }
+          if (data.suspects !== undefined) row.suspects = String(data.suspects);
+          if (data.suspectsDelta !== undefined) {
+            const sd = String(data.suspectsDelta).trim();
+            row.suspectsDelta = sd && !sd.startsWith('+') && !sd.startsWith('-') ? '+' + sd : sd;
+          }
+          if (data.value !== undefined) row.value = String(data.value);
+          if (data.valueDelta !== undefined) row.valueDelta = String(data.valueDelta);
+          if (data.turnover !== undefined) row.turnover = String(data.turnover);
+        };
+
+        if (c.tech) {
+          const techData = Object.assign({}, c.tech);
+          if (mergePrk && c.prk2566) {
+            techData.cases = formatInt(parseNum(c.tech.cases) + parseNum(c.prk2566.cases));
+            if (c.tech.casesDelta !== undefined || c.prk2566.casesDelta !== undefined) {
+              techData.casesDelta = '+' + formatInt(parseNum(c.tech.casesDelta) + parseNum(c.prk2566.casesDelta));
+            }
+            if (c.tech.suspects !== undefined || c.prk2566.suspects !== undefined) {
+              techData.suspects = formatInt(parseNum(c.tech.suspects) + parseNum(c.prk2566.suspects));
+            }
+            if (c.tech.suspectsDelta !== undefined || c.prk2566.suspectsDelta !== undefined) {
+              techData.suspectsDelta = '+' + formatInt(parseNum(c.tech.suspectsDelta) + parseNum(c.prk2566.suspectsDelta));
+            }
+            if (c.tech.value !== undefined || c.prk2566.value !== undefined) {
+              techData.value = formatInt(parseNum(c.tech.value) + parseNum(c.prk2566.value));
+            }
+            if (c.tech.valueDelta !== undefined || c.prk2566.valueDelta !== undefined) {
+              techData.valueDelta = '+' + formatInt(parseNum(c.tech.valueDelta) + parseNum(c.prk2566.valueDelta));
+            }
+          }
+          setRowByTitleMatch(/อาชญากรรม/, techData);
+        }
+        if (c.gambling) setRowByTitleMatch(/พนันออนไลน์/, c.gambling);
+        if (c.debt) setRowByTitleMatch(/ศปน/, c.debt);
+        if (c.drugs) setRowByTitleMatch(/ยาเสพติด|ศอ\.ปส/, c.drugs);
+        if (c.human) setRowByTitleMatch(/ค้ามนุษย์|ศต\.คม/, c.human);
+        if (c.vape) setRowByTitleMatch(/บุหรี่ไฟฟ้า/, c.vape);
+        if (c.other) setRowByTitleMatch(/อื่น/, c.other);
+        if (c.gun) setRowByTitleMatch(/อาวุธปืน/, c.gun);
+        if (c.cashback) setRowByTitleMatch(/Cash Back|คืนเงิน/i, c.cashback);
+      }
+
+      syncQuickToggles();
+      renderCanvas();
+      renderEditor();
+      return true;
+    }
+
+    function splitDataUrl(dataUrl) {
+      const m = /^data:([^;]+);base64,(.+)$/.exec(dataUrl || '');
+      return m ? { mimeType: m[1], data: m[2] } : null;
+    }
+
+    async function runGeminiImageExtraction() {
+      const apiKey = (document.getElementById('inp-gemini-key').value || '').trim();
+      if (!apiKey) {
+        showToast('กรุณาวาง Gemini API Key ก่อน หรือส่งภาพมาแปลงเป็น JSON ในแชต', 'error');
+        return;
+      }
+      if (!cumImgDataUrl && !dailyImgDataUrl) {
+        showToast('กรุณาอัปโหลดภาพอย่างน้อย 1 ภาพก่อน', 'error');
+        return;
+      }
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, apiKey);
+      } catch {}
+
+      const loading = document.getElementById('export-loading');
+      document.getElementById('export-loading-title').textContent = 'กำลังอ่านตัวเลขจากภาพด้วย AI...';
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+
+      try {
+        const prompt = `Extract exact numbers from these Thai CCIB (บช.สอท.) Looker Studio dashboard screenshot(s).
+Image 1 (if provided) is the CUMULATIVE dashboard (e.g., 1 ต.ค. - present).
+Image 2 (if provided) is the DAILY/DELTA dashboard.
+Return ONLY valid JSON with this exact schema (omit fields not visible in images, use comma-formatted Arabic numerals for amounts):
+{
+  "dateRange": "ข้อมูลระหว่างวันที่ ...",
+  "totalCases": "980",
+  "totalDelta": "+16",
+  "categories": {
+    "tech": { "cases": "496", "casesDelta": "+10", "value": "20,714,000" },
+    "prk2566": { "cases": "58", "casesDelta": "+1" },
+    "gambling": { "cases": "215", "casesDelta": "+5", "value": "62,375,000" },
+    "debt": { "cases": "64", "casesDelta": "+0" },
+    "drugs": { "cases": "35", "casesDelta": "+0" },
+    "human": { "cases": "25", "casesDelta": "+0" },
+    "vape": { "cases": "31", "casesDelta": "+0" },
+    "other": { "cases": "48", "casesDelta": "+0" },
+    "gun": { "cases": "33", "casesDelta": "+0" },
+    "cashback": { "cases": "36", "suspects": "36", "value": "7,857,470.12 บาท", "valueDelta": "ยอดเงินรวม" }
+  }
+}`;
+
+        const parts = [{ text: prompt }];
+        if (cumImgDataUrl) {
+          const parsed = splitDataUrl(cumImgDataUrl);
+          if (parsed) parts.push({ inline_data: { mime_type: parsed.mimeType, data: parsed.data } });
+        }
+        if (dailyImgDataUrl) {
+          const parsed = splitDataUrl(dailyImgDataUrl);
+          if (parsed) parts.push({ inline_data: { mime_type: parsed.mimeType, data: parsed.data } });
+        }
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0 }
+          })
+        });
+        if (!resp.ok) {
+          throw new Error(`API error ${resp.status}`);
+        }
+        const json = await resp.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const extracted = JSON.parse(cleaned);
+        applyImportedPayload(extracted);
+        document.getElementById('inp-quick-json').value = JSON.stringify(extracted, null, 2);
+        showToast('อ่านตัวเลขจากภาพและอัปเดตสไลด์เรียบร้อยแล้ว!');
+      } catch (e) {
+        console.error(e);
+        showToast('อ่านภาพไม่สำเร็จ ตรวจสอบ API Key หรือลองวาง JSON จากแชต', 'error');
+      } finally {
+        loading.classList.add('hidden');
+        loading.classList.remove('flex');
+      }
+    }
+
+    // Initialize App
+    function init() {
+      syncQuickToggles();
+      renderCanvas();
+      renderEditor();
+
+      // Tab switching
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          renderEditor();
+        });
+      });
+
+      // Top toolbar buttons
+      document.getElementById('btn-export-png').addEventListener('click', exportPng);
+      document.getElementById('btn-export-pdf').addEventListener('click', exportPdf);
+      document.getElementById('btn-fullscreen').addEventListener('click', openFullscreen);
+      document.getElementById('fullscreen-close-btn').addEventListener('click', closeFullscreen);
+      document.getElementById('fullscreen-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'fullscreen-modal') closeFullscreen();
+      });
+
+      // Google Sheets Sync Modal listeners
+      document.getElementById('btn-open-sheet-sync').addEventListener('click', openSheetSyncModal);
+      document.getElementById('sheet-sync-close-btn').addEventListener('click', closeSheetSyncModal);
+      document.getElementById('btn-sheet-sync-cancel').addEventListener('click', closeSheetSyncModal);
+      document.getElementById('btn-run-sheet-sync').addEventListener('click', runSheetSync);
+      document.getElementById('sheet-sync-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'sheet-sync-modal') closeSheetSyncModal();
+      });
+
+      // Image Import Modal listeners
+      const cumPlaceholder = `<i data-lucide="image-up" class="w-7 h-7 text-blue-400 mb-1.5"></i><div class="text-xs font-medium text-slate-600">คลิกหรือวางภาพ (Ctrl+V) ที่นี่</div><div class="text-[10px] text-slate-400 mt-0.5">ใช้เป็นตัวเลขหลักในกราฟิก</div>`;
+      const dailyPlaceholder = `<i data-lucide="calendar-plus" class="w-7 h-7 text-emerald-500 mb-1.5"></i><div class="text-xs font-medium text-slate-600">คลิกเพื่ออัปโหลดภาพยอดรายวัน</div><div class="text-[10px] text-slate-400 mt-0.5">ใช้เติมตัวเลขสีน้ำเงิน (+...) อัตโนมัติ</div>`;
+
+      document.getElementById('btn-open-img-import').addEventListener('click', openImgImportModal);
+      document.getElementById('img-import-close-btn').addEventListener('click', closeImgImportModal);
+      document.getElementById('btn-img-import-done').addEventListener('click', closeImgImportModal);
+      document.getElementById('img-import-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'img-import-modal') closeImgImportModal();
+      });
+
+      document.getElementById('cum-img-preview-box').addEventListener('click', () => {
+        document.getElementById('cum-img-file-input').click();
+      });
+      document.getElementById('daily-img-preview-box').addEventListener('click', () => {
+        document.getElementById('daily-img-file-input').click();
+      });
+
+      document.getElementById('cum-img-file-input').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        handleImageUpload(f, (dataUrl) => {
+          cumImgDataUrl = dataUrl;
+          renderImportPreview('cum-img-preview-box', 'btn-clear-cum-img', dataUrl, cumPlaceholder);
+        });
+        e.target.value = '';
+      });
+      document.getElementById('daily-img-file-input').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        handleImageUpload(f, (dataUrl) => {
+          dailyImgDataUrl = dataUrl;
+          renderImportPreview('daily-img-preview-box', 'btn-clear-daily-img', dataUrl, dailyPlaceholder);
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-cum-img').addEventListener('click', () => {
+        cumImgDataUrl = null;
+        renderImportPreview('cum-img-preview-box', 'btn-clear-cum-img', null, cumPlaceholder);
+      });
+      document.getElementById('btn-clear-daily-img').addEventListener('click', () => {
+        dailyImgDataUrl = null;
+        renderImportPreview('daily-img-preview-box', 'btn-clear-daily-img', null, dailyPlaceholder);
+      });
+
+      document.getElementById('btn-run-ai-extract').addEventListener('click', runGeminiImageExtraction);
+
+      document.getElementById('btn-apply-quick-json').addEventListener('click', () => {
+        const raw = (document.getElementById('inp-quick-json').value || '').trim();
+        if (!raw) {
+          showToast('กรุณาวางข้อความ JSON ก่อน', 'error');
+          return;
+        }
+        try {
+          const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+          const parsed = JSON.parse(cleaned);
+          applyImportedPayload(parsed);
+          showToast('นำเข้าข้อมูลลงสไลด์เรียบร้อยแล้ว!');
+        } catch {
+          showToast('รูปแบบ JSON ไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง', 'error');
+        }
+      });
+
+      // Paste image directly (Ctrl+V) when Image Import modal is open
+      document.addEventListener('paste', (e) => {
+        const modal = document.getElementById('img-import-modal');
+        if (modal.classList.contains('hidden')) return;
+        const items = e.clipboardData?.items || [];
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile();
+            if (!file) continue;
+            handleImageUpload(file, (dataUrl) => {
+              if (!cumImgDataUrl) {
+                cumImgDataUrl = dataUrl;
+                renderImportPreview('cum-img-preview-box', 'btn-clear-cum-img', dataUrl, cumPlaceholder);
+                showToast('วางภาพยอดสะสมแล้ว');
+              } else {
+                dailyImgDataUrl = dataUrl;
+                renderImportPreview('daily-img-preview-box', 'btn-clear-daily-img', dataUrl, dailyPlaceholder);
+                showToast('วางภาพยอดรายวันแล้ว');
+              }
+            });
+            break;
+          }
+        }
+      });
+
+      // Mobile editor toggle
+      document.getElementById('btn-toggle-editor').addEventListener('click', () => {
+        const panel = document.getElementById('editor-panel');
+        panel.classList.toggle('hidden');
+      });
+
+      // Quick toggles
+      document.getElementById('quick-toggle-delta').addEventListener('change', (e) => {
+        state.showDelta = e.target.checked;
+        renderCanvas();
+        if (activeTab === 'header') renderEditor();
+      });
+      document.getElementById('quick-toggle-turnover').addEventListener('change', (e) => {
+        state.showTurnover = e.target.checked;
+        renderCanvas();
+        if (activeTab === 'header') renderEditor();
+      });
+
+      // Upload listeners
+      document.getElementById('upload-logo-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        handleImageUpload(file, (dataUrl) => {
+          state.logoDataUrl = dataUrl;
+          renderCanvas();
+          renderEditor();
+          showToast('อัปโหลดโลโก้เรียบร้อยแล้ว');
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('upload-row-icon-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || !activeIconUploadRowId) return;
+        handleImageUpload(file, (dataUrl) => {
+          const row = state.rows.find(r => r.id === activeIconUploadRowId);
+          if (row) {
+            row.customIcon = dataUrl;
+            renderCanvas();
+            renderEditor();
+            showToast('อัปโหลดไอคอนประจำแถวเรียบร้อย');
+          }
+        });
+        e.target.value = '';
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.rows)) throw new Error('Invalid format');
+            state = Object.assign(createDefaultState(), parsed);
+            expandedRowId = state.rows[0]?.id || null;
+            syncQuickToggles();
+            renderCanvas();
+            renderEditor();
+            showToast('นำเข้าข้อมูล JSON สำเร็จแล้ว');
+          } catch {
+            showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Confirm modal buttons
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // Window resize scaling
+      window.addEventListener('resize', () => {
+        updateScale();
+        const modal = document.getElementById('fullscreen-modal');
+        if (!modal.classList.contains('hidden')) {
+          const stage = document.getElementById('fullscreen-stage');
+          const clone = document.getElementById('fullscreen-canvas-clone');
+          if (stage && clone) {
+            const scale = stage.clientWidth / 1600;
+            clone.style.transform = `scale(${scale})`;
+            stage.style.height = `${Math.round(900 * scale)}px`;
+          }
+        }
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>
